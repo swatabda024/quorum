@@ -388,19 +388,17 @@ tbody tr:hover { background: #fafbfe; }
 @keyframes manager-enters { 0%, 56% { opacity: 0; transform: translateY(28px); } 66%, 72% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateX(-24px); } }
 @keyframes handshake-enters { 0%, 76% { opacity: 0; } 88%, 100% { opacity: 1; } }
 @keyframes clasp-pair { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-7px); } }
-.magic-copy { position: absolute; z-index: 1; margin: 0; display: flex; flex-direction: column; justify-content: space-evenly; pointer-events: none; }
-.diorama.seek .magic-copy { left: 16px; width: 42%; top: 14px; bottom: 14px; }
-.diorama.hire .magic-copy { right: 20px; width: 36%; top: 86px; bottom: 16px; text-align: left; align-items: flex-start; }
-.magic-copy span { font-weight: 800; line-height: 0.92; letter-spacing: -0.03em; font-size: clamp(1.55rem, 2.2vw, 2rem); background: linear-gradient(105deg, #0b5ed7 0%, #5426c9 42%, #0c7f78 68%, #0b5ed7 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: magic-shimmer 4.2s linear infinite, magic-float 2.8s ease-in-out infinite; animation-delay: calc(var(--n) * 0.22s), calc(var(--n) * 0.28s); filter: drop-shadow(0 2px 0 rgba(11, 60, 140, 0.25)); }
-.diorama.hire .magic-copy span { font-size: clamp(1.15rem, 1.55vw, 1.4rem); }
-.magic-copy::before, .magic-copy::after { content: "✦"; position: absolute; color: #6a3df0; font-size: 0.85rem; animation: twinkle 1.8s ease-in-out infinite; }
-.diorama.seek .magic-copy::before { left: 0; top: 8px; }
-.diorama.seek .magic-copy::after { right: 6px; bottom: 18px; animation-delay: 0.7s; }
-.diorama.hire .magic-copy::before { left: -2px; top: 4px; color: #1877f2; }
-.diorama.hire .magic-copy::after { left: 10px; bottom: 4px; animation-delay: 0.9s; }
+.magic-copy { position: absolute; z-index: 2; top: 18px; bottom: 18px; width: 48%; margin: 0; padding: 16px 14px 16px 16px; display: flex; flex-direction: column; justify-content: space-evenly; align-items: flex-start; text-align: left; pointer-events: none; border-radius: 22px; background: radial-gradient(circle at 18% 16%, rgba(106, 61, 240, 0.2), transparent 36%), radial-gradient(circle at 84% 84%, rgba(24, 119, 242, 0.18), transparent 34%), linear-gradient(165deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.34)); box-shadow: inset 0 0 0 1.5px rgba(84, 38, 201, 0.45), inset 0 0 18px rgba(24, 119, 242, 0.16), 0 10px 22px rgba(24, 119, 242, 0.12); }
+.diorama.seek .magic-copy { left: 12px; }
+.diorama.hire .magic-copy { right: 12px; }
+.magic-copy span { display: block; font-weight: 800; font-size: 1.45rem; line-height: 1; letter-spacing: -0.03em; background: linear-gradient(105deg, #0b5ed7 0%, #5426c9 42%, #0c7f78 68%, #0b5ed7 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: magic-shimmer 4.2s linear infinite, magic-float 2.8s ease-in-out infinite; animation-delay: calc(var(--n) * 0.22s), calc(var(--n) * 0.28s); filter: drop-shadow(0 2px 0 rgba(11, 60, 140, 0.28)); }
+.magic-copy span::before { content: "✦"; display: inline-block; margin-right: 8px; font-size: 0.62em; -webkit-text-fill-color: #6a3df0; color: #6a3df0; animation: twinkle 1.8s ease-in-out infinite; animation-delay: calc(var(--n) * 0.25s); }
+.magic-copy::before, .magic-copy::after { content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid #5426c9; }
+.magic-copy::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.magic-copy::after { right: 8px; bottom: 8px; border-left: 0; border-top: 0; }
 @keyframes magic-shimmer { to { background-position: 220% 50%; } }
-@keyframes magic-float { 50% { transform: translateY(-6px); } }
-@keyframes twinkle { 50% { opacity: 0.2; transform: scale(0.7); } }
+@keyframes magic-float { 50% { transform: translateY(-5px); } }
+@keyframes twinkle { 50% { opacity: 0.25; transform: scale(0.72) rotate(20deg); } }
 .diorama.seek { background: linear-gradient(160deg, #cfe4ff, #f7fbff 58%, #d7f6ee); }
 .diorama.hire { background: linear-gradient(160deg, #e4dcff, #f8f6ff 52%, #d9e6ff); }
 .diorama-spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: diorama-yaw 7.5s ease-in-out infinite; }
