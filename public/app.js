@@ -384,56 +384,61 @@ function Showcase({ api }) {
   </div>`;
 }
 const ROLE_REPLY = { candidate: 'Candidate seeking job', manager: 'Hiring manager looking out for candidates', admin: 'Admin' };
+const TRAIL_DOTS = 16;
 function GuideCursor() {
-  const dotRef = useRef(null);
-  const ringRef = useRef(null);
+  const trailRef = useRef(null);
+  const dotRefs = useRef([]);
   useEffect(() => {
     const fine = window.matchMedia('(pointer: fine)').matches;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!fine || reduce) return undefined;
-    let x = window.innerWidth * 0.22;
-    let y = window.innerHeight * 0.34;
-    let rx = x;
-    let ry = y;
-    let tx = x;
-    let ty = y;
-    let grown = false;
-    let guiding = false;
+    const points = Array.from({ length: TRAIL_DOTS }, () => ({ x: -80, y: -80 }));
+    let tx = -80;
+    let ty = -80;
+    let seen = false;
     let frame = 0;
-    function pointAtChoice() {
-      const choice = document.querySelector('[data-cta=candidate]');
-      if (!choice) return;
-      const rect = choice.getBoundingClientRect();
-      tx = rect.left + rect.width * 0.5;
-      ty = rect.top - 16;
-    }
     function tick() {
-      if (guiding) pointAtChoice();
-      x += (tx - x) * 0.34;
-      y += (ty - y) * 0.34;
-      rx += (tx - rx) * 0.12;
-      ry += (ty - ry) * 0.12;
-      if (dotRef.current) dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${grown ? 0.55 : 1})`;
-      if (ringRef.current) ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${grown ? 1.65 : 1})`;
+      points[0].x = tx;
+      points[0].y = ty;
+      for (let i = 1; i < points.length; i += 1) {
+        const prev = points[i - 1];
+        const point = points[i];
+        point.x += (prev.x - point.x) * 0.38;
+        point.y += (prev.y - point.y) * 0.38;
+        const dx = point.x - prev.x;
+        const dy = point.y - prev.y;
+        const dist = Math.hypot(dx, dy);
+        const gap = 11;
+        if (dist < gap) {
+          const nx = dist < 0.4 ? 0 : dx / dist;
+          const ny = dist < 0.4 ? 1 : dy / dist;
+          point.x = prev.x + nx * gap;
+          point.y = prev.y + ny * gap;
+        }
+      }
+      points.forEach((point, index) => {
+        const node = dotRefs.current[index];
+        if (node) node.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) translate(-50%, -50%)`;
+      });
       frame = requestAnimationFrame(tick);
     }
     function follow(event) {
-      guiding = false;
       tx = event.clientX;
       ty = event.clientY;
-      const node = event.target && event.target.closest ? event.target.closest('button, a, input, select, textarea, summary') : null;
-      grown = Boolean(node);
+      if (!seen) {
+        seen = true;
+        points.forEach((point) => { point.x = tx; point.y = ty; });
+        if (trailRef.current) trailRef.current.classList.add('on');
+      }
     }
-    const arm = setTimeout(() => { guiding = true; }, 2600);
     window.addEventListener('pointermove', follow);
     frame = requestAnimationFrame(tick);
     return () => {
-      clearTimeout(arm);
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', follow);
     };
   }, []);
-  return html`<div className="guide-ring" ref=${ringRef} aria-hidden="true"></div><div className="guide-cursor" ref=${dotRef} aria-hidden="true"></div>`;
+  return html`<div className="cursor-trail" ref=${trailRef} aria-hidden="true">${Array.from({ length: TRAIL_DOTS }, (_, index) => html`<span className="trail-dot" key=${index} style=${{ '--i': index }} ref=${(node) => { dotRefs.current[index] = node; }}></span>`)}</div>`;
 }
 function CategoryScene({ kind }) {
   if (kind === 'manager') {

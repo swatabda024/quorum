@@ -407,16 +407,16 @@ tbody tr:hover { background: #fafbfe; }
 .talk-form { display: grid; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; animation: talk-in 0.45s ease both; }
 .talk-form-label { font-weight: 700; }
 .landing.talk-moved .talk-stage { animation: talk-shift 0.55s ease; }
-.guide-cursor, .guide-ring { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; border-radius: 50%; }
-.guide-cursor { width: 10px; height: 10px; background: #1877f2; }
-.guide-ring { width: 36px; height: 36px; border: 1.5px solid rgba(24, 119, 242, 0.9); }
+.cursor-trail { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; }
+.cursor-trail.on { opacity: 1; }
+.trail-dot { position: fixed; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #1877f2; pointer-events: none; opacity: calc(1 - (var(--i) * 0.05)); scale: calc(1 - (var(--i) * 0.038)); box-shadow: 0 0 0 1px rgba(24, 119, 242, 0.15); }
 @keyframes talk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes talk-shift { from { transform: translateY(28px); } to { transform: none; } }
 @media (pointer: fine) {
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: none; }
 }
 @media (pointer: coarse) {
-  .guide-cursor, .guide-ring { display: none; }
+  .cursor-trail { display: none; }
 }
 .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 56px; padding: 0 16px; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
@@ -610,7 +610,7 @@ tbody tr:hover { background: #fafbfe; }
 @media (prefers-reduced-motion: reduce) {
   .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium { animation: none; opacity: 1; transform: none; }
   .burst { display: none; }
-  .guide-cursor, .guide-ring { display: none; }
+  .cursor-trail { display: none; }
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
   .device-stage { transform: none; }
   .slides > article.on { transform: none; }
