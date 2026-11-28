@@ -435,6 +435,27 @@ function GuideCursor() {
   }, []);
   return html`<div className="guide-ring" ref=${ringRef} aria-hidden="true"></div><div className="guide-cursor" ref=${dotRef} aria-hidden="true"></div>`;
 }
+function CategoryScene({ kind }) {
+  if (kind === 'manager') {
+    return html`<div className="diorama hire" aria-hidden="true">
+      <div className="diorama-spin">
+        <div className="podium">
+          <div className="pod p2"><${Portrait} tone=${2} /><b>2</b></div>
+          <div className="pod p1"><${Portrait} tone=${1} /><b>1</b></div>
+          <div className="pod p3"><${Portrait} tone=${3} /><b>3</b></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  return html`<div className="diorama seek" aria-hidden="true">
+    <div className="diorama-spin">
+      <div className="sheet s1"></div>
+      <div className="sheet s2"></div>
+      <${Portrait} tone=${4} />
+      <div className="case"></div>
+    </div>
+  </div>`;
+}
 function Landing({ api }) {
   const [role, setRole] = useState('');
   const [mode, setMode] = useState('');
@@ -467,6 +488,9 @@ function Landing({ api }) {
       : 'You look after Quorum.';
   return html`<div className=${`landing talk ${role ? 'talk-moved' : ''}`} data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
+    <div className="land-glow g1" aria-hidden="true"></div>
+    <div className="land-glow g2" aria-hidden="true"></div>
+    <div className="land-glow g3" aria-hidden="true"></div>
     <${GuideCursor} />
     <div className="talk-stage" id="content" ref=${threadRef}>
       <article className="talk-bubble from-q">
@@ -477,8 +501,8 @@ function Landing({ api }) {
         </div>
       </article>
       ${role ? null : html`<div className="talk-choices d4">
-        <button type="button" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}>Candidate seeking job</button>
-        <button type="button" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}>Hiring manager looking out for candidates</button>
+        <button type="button" className="choice-card" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
+        <button type="button" className="choice-card" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
         <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
       ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>
