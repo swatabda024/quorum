@@ -91,7 +91,7 @@ async function main() {
     await send('Runtime.enable', {}, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Page.navigate', { url: fileUrl }, sessionId);
-    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Hello, welcome to Quorum.') && document.body.innerText.includes('Are you a:') ? document.body.innerText : ''");
+    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Welcome to Quorum') && document.body.innerText.includes('ARE YOU A:') ? document.body.innerText : ''");
     assert(landing.includes('Candidate seeking job') && landing.includes('Hiring manager looking out for candidates') && landing.includes('Admin'), 'landing role options');
     const roleCount = await waitFor(send, sessionId, "document.querySelector('[data-cta=candidate]') && document.querySelector('[data-cta=employer]') && document.querySelector('[data-cta=admin]') ? 'ok' : ''");
     assert(roleCount === 'ok', 'landing has three role cards');

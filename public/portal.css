@@ -330,7 +330,39 @@ tbody tr:hover { background: #fafbfe; }
 .signup-green:hover { background: #36a420; }
 .land-foot { background: #fff; padding: 20px 24px; color: var(--muted); font-size: 12px; text-align: center; border-top: 1px solid var(--line); }
 .land-reset { margin-top: 18px; }
-.talk-stage { width: min(680px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 28px; display: grid; gap: 14px; }
+.talk-stage { width: min(820px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 28px; display: grid; gap: 14px; justify-items: center; }
+.open-show { align-content: center; min-height: calc(100vh - 120px); }
+.burst { position: relative; width: 140px; height: 140px; margin-bottom: 4px; animation: burst-gone 0.35s ease 1.2s forwards; }
+.bomb { position: absolute; left: 34px; top: 42px; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 8%, #8ec5ff 18%, #1877f2 46%, #0b4ea8 78%); box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(24, 119, 242, 0.28); animation: bomb-go 1.15s cubic-bezier(.2,.8,.2,1) forwards; }
+.fuse { position: absolute; left: 78px; top: 14px; width: 4px; height: 34px; border-radius: 3px; background: #3a332c; transform: rotate(28deg); transform-origin: bottom center; }
+.fuse::after { content: ""; position: absolute; top: -7px; left: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.35), 0 0 16px #ff8a00; animation: spark 0.28s ease-in-out infinite; }
+.ray { position: absolute; left: 66px; top: 56px; width: 10px; height: 34px; border-radius: 6px; background: #1877f2; opacity: 0; transform-origin: center bottom; }
+.ray.r1 { background: #1877f2; animation: ray-out 0.7s ease-out 0.78s forwards; --spin: 0deg; }
+.ray.r2 { background: #2abba7; animation: ray-out 0.7s ease-out 0.82s forwards; --spin: 60deg; }
+.ray.r3 { background: #6a3df0; animation: ray-out 0.7s ease-out 0.86s forwards; --spin: 120deg; }
+.ray.r4 { background: #ffb703; animation: ray-out 0.7s ease-out 0.9s forwards; --spin: 180deg; }
+.ray.r5 { background: #1877f2; animation: ray-out 0.7s ease-out 0.84s forwards; --spin: 240deg; }
+.ray.r6 { background: #2abba7; animation: ray-out 0.7s ease-out 0.88s forwards; --spin: 300deg; }
+.welcome-pop { margin: 0; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 0.95; letter-spacing: -0.04em; color: #1877f2; text-align: center; animation: welcome-burst 0.62s cubic-bezier(.16,1.4,.4,1) 1.05s both; }
+.fly-ask { margin: 0; font-size: clamp(1.7rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: 0.12em; color: #050505; animation: fly-ask 0.48s cubic-bezier(.12,.85,.2,1) 1.75s both; }
+.talk-choices.boxes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; animation: none; }
+.talk-choices.boxes .talk-quiet { grid-column: 1 / -1; justify-self: center; animation: talk-in 0.4s ease 2.95s both; }
+.choice-card.seeker { animation: card-left 0.62s cubic-bezier(.16,1.25,.32,1) 2.35s both; }
+.choice-card.hirer { animation: card-right 0.62s cubic-bezier(.16,1.25,.32,1) 2.62s both; }
+.open-show.settled .burst { display: none; }
+.open-show.settled .welcome-pop { font-size: 1.6rem; animation: none; opacity: 1; transform: none; }
+.diorama.seek .portrait { animation: figure-bob 1.5s ease-in-out infinite; }
+.diorama.hire .podium { animation: podium-bob 1.8s ease-in-out infinite; }
+@keyframes bomb-go { 0% { transform: scale(0.35); } 40% { transform: scale(1); } 72% { transform: scale(1.18); } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes burst-gone { to { opacity: 0; visibility: hidden; } }
+@keyframes spark { 50% { transform: scale(1.35); background: #fff; } }
+@keyframes ray-out { 0% { opacity: 0; transform: rotate(var(--spin)) translateY(8px) scaleY(0.2); } 40% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--spin)) translateY(-54px) scaleY(1); } }
+@keyframes welcome-burst { 0% { opacity: 0; transform: scale(0.15); filter: blur(8px); } 70% { opacity: 1; filter: none; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fly-ask { 0% { opacity: 0; transform: translateX(-70vw) rotate(-12deg); } 75% { transform: translateX(12px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes card-left { 0% { opacity: 0; transform: translateX(-48px) rotate(-6deg) scale(0.86); } 100% { opacity: 1; transform: none; } }
+@keyframes card-right { 0% { opacity: 0; transform: translateX(48px) rotate(6deg) scale(0.86); } 100% { opacity: 1; transform: none; } }
+@keyframes figure-bob { 0%, 100% { transform: translateX(-50%) translateZ(46px) translateY(0); } 50% { transform: translateX(-50%) translateZ(46px) translateY(-8px); } }
+@keyframes podium-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .talk-bubble { display: flex; align-items: flex-start; gap: 10px; max-width: 100%; animation: talk-in 0.45s ease both; }
 .talk-bubble.from-you { justify-content: flex-end; }
 .talk-bubble.from-you p { background: var(--accent); color: white; border-radius: 18px 18px 4px 18px; }
@@ -539,7 +571,7 @@ tbody tr:hover { background: #fafbfe; }
   .land-main { grid-template-columns: minmax(0, 1fr); text-align: center; padding-top: 28px; }
   .talk-stage { padding-top: 28px; }
   .talk-choices { flex-direction: column; }
-  .talk-choices.d4 { grid-template-columns: 1fr; }
+  .talk-choices.d4, .talk-choices.boxes { grid-template-columns: 1fr; }
   .talk-choices button { width: 100%; }
   .weights { justify-content: center; }
   .land-sub, .tagline { margin-inline: auto; }
@@ -576,7 +608,8 @@ tbody tr:hover { background: #fafbfe; }
   .table-wrap { background: transparent; border: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow { animation: none; transition: none; }
+  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium { animation: none; opacity: 1; transform: none; }
+  .burst { display: none; }
   .guide-cursor, .guide-ring { display: none; }
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
   .device-stage { transform: none; }

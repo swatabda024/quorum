@@ -424,7 +424,7 @@ function GuideCursor() {
       const node = event.target && event.target.closest ? event.target.closest('button, a, input, select, textarea, summary') : null;
       grown = Boolean(node);
     }
-    const arm = setTimeout(() => { guiding = true; }, 1400);
+    const arm = setTimeout(() => { guiding = true; }, 2600);
     window.addEventListener('pointermove', follow);
     frame = requestAnimationFrame(tick);
     return () => {
@@ -492,17 +492,17 @@ function Landing({ api }) {
     <div className="land-glow g2" aria-hidden="true"></div>
     <div className="land-glow g3" aria-hidden="true"></div>
     <${GuideCursor} />
-    <div className="talk-stage" id="content" ref=${threadRef}>
-      <article className="talk-bubble from-q">
-        <span className="mark sm" aria-hidden="true">q</span>
-        <div>
-          <p className="talk-line">Hello, welcome to Quorum.</p>
-          <p className="talk-line d2">Are you a:</p>
-        </div>
-      </article>
-      ${role ? null : html`<div className="talk-choices d4">
-        <button type="button" className="choice-card" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
-        <button type="button" className="choice-card" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
+    <div className=${`talk-stage open-show ${role ? 'settled' : ''}`} id="content" ref=${threadRef}>
+      ${role ? null : html`<div className="burst" aria-hidden="true">
+        <span className="fuse"></span>
+        <span className="bomb"></span>
+        <span className="ray r1"></span><span className="ray r2"></span><span className="ray r3"></span><span className="ray r4"></span><span className="ray r5"></span><span className="ray r6"></span>
+      </div>`}
+      <h1 className="welcome-pop">Welcome to Quorum</h1>
+      ${role ? null : html`<p className="fly-ask">ARE YOU A:</p>
+      <div className="talk-choices boxes">
+        <button type="button" className="choice-card seeker" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
+        <button type="button" className="choice-card hirer" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
         <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
       ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>
