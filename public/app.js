@@ -383,7 +383,7 @@ function Showcase({ api }) {
     </div>
   </div>`;
 }
-const ROLE_REPLY = { candidate: 'The candidate', manager: 'Hiring manager', admin: 'Admin' };
+const ROLE_REPLY = { candidate: 'Candidate seeking job', manager: 'Hiring manager looking out for candidates', admin: 'Admin' };
 function GuideCursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
@@ -472,14 +472,13 @@ function Landing({ api }) {
       <article className="talk-bubble from-q">
         <span className="mark sm" aria-hidden="true">q</span>
         <div>
-          <p className="talk-line">Hi, I am Quorum.</p>
-          <p className="talk-line d2">I help you either find a job or find the right candidate.</p>
-          <p className="talk-line d3">Who are you?</p>
+          <p className="talk-line">Hello, welcome to Quorum.</p>
+          <p className="talk-line d2">Are you a:</p>
         </div>
       </article>
       ${role ? null : html`<div className="talk-choices d4">
-        <button type="button" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}>The candidate</button>
-        <button type="button" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}>Hiring manager</button>
+        <button type="button" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}>Candidate seeking job</button>
+        <button type="button" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}>Hiring manager looking out for candidates</button>
         <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
       ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>
