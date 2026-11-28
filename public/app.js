@@ -178,8 +178,35 @@ function Shell({ api, active, children }) {
   </div>`;
 }
 
-function letters(name) {
-  return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+function Portrait({ tone, small }) {
+  const looks = {
+    1: { skin: '#f0c3a0', hair: '#2c211c', shirt: '#3c4ed8' },
+    2: { skin: '#e8b48f', hair: '#3a241c', shirt: '#7a4e86' },
+    3: { skin: '#c98962', hair: '#1b140f', shirt: '#2f6b58' },
+    4: { skin: '#f6d3b4', hair: '#4a3428', shirt: '#35507a' },
+    5: { skin: '#deb08a', hair: '#241812', shirt: '#8a5a32' }
+  };
+  const look = looks[tone] || looks[1];
+  return html`<svg className=${`portrait tone-${tone}${small ? ' tiny' : ''}`} viewBox="0 0 64 64" role="img" aria-label="Illustrated portrait">
+    <circle cx="32" cy="32" r="32" fill="#eef3ff" />
+    <path d="M8 66c4-18 14-26 24-26s20 8 24 26" fill=${look.shirt} />
+    <circle cx="32" cy="27" r="13" fill=${look.skin} />
+    <path d="M16 28c2-14 30-16 34 0-6-8-26-8-34 0z" fill=${look.hair} />
+    <circle cx="27" cy="28" r="1.4" fill="#2a211c" />
+    <circle cx="37" cy="28" r="1.4" fill="#2a211c" />
+    <path d="M29 33.5c1.2 1.3 4.6 1.3 6 0" fill="none" stroke="#a56b52" strokeWidth="1.2" strokeLinecap="round" />
+  </svg>`;
+}
+function ChallengeArt() {
+  return html`<svg className="scene-art" viewBox="0 0 280 96" aria-hidden="true">
+    <rect x="16" y="22" width="150" height="62" rx="12" fill="#d9e3ff" transform="rotate(-7 90 50)" />
+    <rect x="34" y="12" width="156" height="70" rx="14" fill="#ffffff" stroke="#d5def5" />
+    <rect x="48" y="28" width="86" height="8" rx="4" fill="#3c4ed8" />
+    <rect x="48" y="44" width="120" height="6" rx="3" fill="#e6ebf6" />
+    <rect x="48" y="56" width="96" height="6" rx="3" fill="#e6ebf6" />
+    <rect x="196" y="18" width="64" height="64" rx="16" fill="#efe9ff" />
+    <path d="M214 52l10 10 20-22" fill="none" stroke="#3c4ed8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>`;
 }
 function shortLines(text) {
   return String(text || '').split(/\. +/).map((line) => line.replace(/\.$/, '').trim()).filter(Boolean).slice(0, 3);
@@ -193,17 +220,32 @@ function Showcase({ api }) {
   const [slide, setSlide] = useState(1);
   const [paused, setPaused] = useState(false);
   const [pane, setPane] = useState('jd');
+  const [flashKey, setFlashKey] = useState(1);
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = setTimeout(() => setSlide((current) => (current === 0 ? 1 : 0)), 5500);
+    const timer = setTimeout(() => {
+      setSlide((current) => (current === 0 ? 1 : 0));
+      setFlashKey((key) => key + 1);
+    }, 5500);
     return () => clearTimeout(timer);
   }, [slide, paused]);
-  function move(step) { setSlide((current) => (current + step + 2) % 2); }
+  function show(next) {
+    setSlide(next);
+    setFlashKey((key) => key + 1);
+  }
+  function move(step) {
+    setSlide((current) => (current + step + 2) % 2);
+    setFlashKey((key) => key + 1);
+  }
   return html`<div className="device-wrap" onMouseEnter=${() => setPaused(true)} onMouseLeave=${() => setPaused(false)} onFocus=${() => setPaused(true)} onBlur=${() => setPaused(false)}>
+    <div className="device-stage">
+    <div className="device-plate" aria-hidden="true"></div>
     <div className="device" data-slide=${String(slide)} role="region" aria-roledescription="carousel" aria-label="Quorum preview">
+      <span className="flash-sheet" key=${flashKey} aria-hidden="true"></span>
       <div className="device-bar"><span className="device-back">← Back</span><span>${slide === 1 ? 'Top 3 candidates' : 'Job and challenge'}</span></div>
       <div className="slides">
-        <article className=${slide === 0 ? 'on' : ''}>
+        <article className=${slide === 0 ? 'on' : ''} aria-hidden=${slide === 0 ? 'false' : 'true'}>
+          <${ChallengeArt} />
           <div className="device-job">
             <span className="job-ico">JD</span>
             <div><h2>${job ? job.title : 'Role'}</h2><p>${company ? company.name : 'Company'}${job ? ` · ${job.location}` : ''}</p></div>
@@ -214,31 +256,29 @@ function Showcase({ api }) {
           </div>
           ${pane === 'jd' ? html`<div><h3>Job description</h3><ul>${shortLines(job && job.jd.responsibilities).map((line) => html`<li key=${line}>${line}</li>`)}</ul></div>` : html`<div className="challenge-mini"><h3>Your Business Challenge</h3><p>${job ? job.problem.description : ''}</p></div>`}
         </article>
-        <article className=${slide === 1 ? 'on' : ''}>
+        <article className=${slide === 1 ? 'on' : ''} aria-hidden=${slide === 1 ? 'false' : 'true'}>
           <h2>Top 3 candidates</h2>
           <p className="device-note">Preliminary rank for this role. Hiring status stays with the employer.</p>
           ${top.map((row) => {
             const person = api.db.users.find((user) => user.id === row.candidateId);
             return html`<div className="rank-row" key=${row.id}>
               <span className=${`spot s${row.rank}`}>${row.rank}</span>
-              <span className=${`ava a${row.rank}`}>${letters(person && person.name)}</span>
+              <${Portrait} tone=${row.rank} />
               <span className="who-line"><strong>${person ? person.name : 'Candidate'}</strong><small>${person ? person.designation : ''}</small></span>
               <span className=${`scorepill p${row.rank}`}><b className="num">${row.evaluation.finalScore}</b><small>/100</small></span>
               <span className=${`rankchip c${row.rank}`}>Rank #${row.rank}</span>
             </div>`;
           })}
-          ${rest.length ? html`<div className="queue"><span className="queue-faces">${rest.slice(0, 3).map((row) => {
-            const person = api.db.users.find((user) => user.id === row.candidateId);
-            return html`<span key=${row.id} className="ava tiny">${letters(person && person.name)}</span>`;
-          })}</span><span><strong>Other candidates</strong><small>Rank ${rest[0].rank}–${rest[rest.length - 1].rank}</small></span></div>` : null}
+          ${rest.length ? html`<div className="queue"><span className="queue-faces">${rest.slice(0, 3).map((row) => html`<${Portrait} key=${row.id} tone=${row.rank} small=${true} />`)}</span><span><strong>Other candidates</strong><small>Rank ${rest[0].rank}–${rest[rest.length - 1].rank}</small></span></div>` : null}
         </article>
       </div>
+    </div>
     </div>
     <div className="carousel-nav">
       <button type="button" className="carousel-arrow" aria-label="Previous slide" onClick=${() => move(-1)}>←</button>
       <div className="dots">
-        <button type="button" data-dot="0" className=${slide === 0 ? 'on' : ''} aria-label="Show the job and business challenge" aria-current=${slide === 0 ? 'true' : 'false'} onClick=${() => setSlide(0)}></button>
-        <button type="button" data-dot="1" className=${slide === 1 ? 'on' : ''} aria-label="Show the ranked candidates" aria-current=${slide === 1 ? 'true' : 'false'} onClick=${() => setSlide(1)}></button>
+        <button type="button" data-dot="0" className=${slide === 0 ? 'on' : ''} aria-label="Show the job and business challenge" aria-current=${slide === 0 ? 'true' : 'false'} onClick=${() => show(0)}></button>
+        <button type="button" data-dot="1" className=${slide === 1 ? 'on' : ''} aria-label="Show the ranked candidates" aria-current=${slide === 1 ? 'true' : 'false'} onClick=${() => show(1)}></button>
       </div>
       <button type="button" className="carousel-arrow" aria-label="Next slide" onClick=${() => move(1)}>→</button>
     </div>
