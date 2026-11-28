@@ -384,7 +384,7 @@ function Showcase({ api }) {
   </div>`;
 }
 const ROLE_REPLY = { candidate: 'Candidate seeking job', manager: 'Hiring manager looking out for candidates', admin: 'Admin' };
-const TRAIL_DOTS = 16;
+const TRAIL_DOTS = 5;
 function GuideCursor() {
   const trailRef = useRef(null);
   const dotRefs = useRef([]);
@@ -403,17 +403,18 @@ function GuideCursor() {
       for (let i = 1; i < points.length; i += 1) {
         const prev = points[i - 1];
         const point = points[i];
-        point.x += (prev.x - point.x) * 0.38;
-        point.y += (prev.y - point.y) * 0.38;
+        point.x += (prev.x - point.x) * 0.72;
+        point.y += (prev.y - point.y) * 0.72;
         const dx = point.x - prev.x;
         const dy = point.y - prev.y;
         const dist = Math.hypot(dx, dy);
-        const gap = 11;
-        if (dist < gap) {
+        const gap = 7;
+        const limit = dist < gap ? gap : dist > 9 ? 9 : 0;
+        if (limit) {
           const nx = dist < 0.4 ? 0 : dx / dist;
           const ny = dist < 0.4 ? 1 : dy / dist;
-          point.x = prev.x + nx * gap;
-          point.y = prev.y + ny * gap;
+          point.x = prev.x + nx * limit;
+          point.y = prev.y + ny * limit;
         }
       }
       points.forEach((point, index) => {

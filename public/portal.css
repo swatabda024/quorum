@@ -409,7 +409,7 @@ tbody tr:hover { background: #fafbfe; }
 .landing.talk-moved .talk-stage { animation: talk-shift 0.55s ease; }
 .cursor-trail { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; }
 .cursor-trail.on { opacity: 1; }
-.trail-dot { position: fixed; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #1877f2; pointer-events: none; opacity: calc(1 - (var(--i) * 0.05)); scale: calc(1 - (var(--i) * 0.038)); box-shadow: 0 0 0 1px rgba(24, 119, 242, 0.15); }
+.trail-dot { position: fixed; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #1877f2; pointer-events: none; opacity: calc(1 - (var(--i) * 0.1)); }
 @keyframes talk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes talk-shift { from { transform: translateY(28px); } to { transform: none; } }
 @media (pointer: fine) {
