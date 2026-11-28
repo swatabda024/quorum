@@ -156,15 +156,18 @@ function Avatar({ name, size = '' }) {
 function Logo({ href }) {
   return html`<a className="brand" href=${href || '#/landing'}><span className="mark">q</span>Quorum</a>`;
 }
+function ProblemDetail({ job }) {
+  const problem = (job && job.problem) || {};
+  return html`<div className="problem-detail">
+    <div><h3>Business background</h3><p className="prose">${problem.background || '—'}</p></div>
+    <div><h3>Problem to be solved</h3><p className="prose">${problem.description || '—'}</p></div>
+    <div><h3>Current challenges</h3><p className="prose">${problem.challenges || '—'}</p></div>
+    <div><h3>Expected outcome</h3><p className="prose">${problem.outcome || '—'}</p></div>
+    <div><h3>Submission instructions</h3><p className="prose">${problem.instructions || '—'}</p></div>
+  </div>`;
+}
 function RailWidgets({ api }) {
-  if (api.user.role === 'candidate') {
-    const count = api.db.applications.filter((item) => item.candidateId === api.user.id && item.status !== 'draft').length;
-    return html`<aside className="fb-rail right">
-      <div className="fb-widget"><h3>Your hiring feed</h3><p>You have ${count} application${count === 1 ? '' : 's'}. Rank is visible only to you until the employer reviews.</p><button className="btn wide" type="button" onClick=${() => api.go('candidate-jobs')}>Browse open roles</button></div>
-      <div className="fb-widget"><h3>Merit snapshot</h3><p>Final score uses 70% problem solution and 30% CV match for each job.</p></div>
-    </aside>`;
-  }
-  if (api.user.role === 'manager') return null;
+  if (api.user.role !== 'admin') return null;
   const pendingCompanies = api.db.companies.filter((item) => item.status === 'pending').length;
   const pendingJobs = api.db.jobs.filter((item) => item.status === 'in_review').length;
   return html`<aside className="fb-rail right">
@@ -266,10 +269,10 @@ function Shell({ api, active, children, wide }) {
   <aside className="sidebar" aria-hidden="true">
       <nav className="side-nav">${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${active === name ? 'active' : ''} onNavigate=${() => setOpen(false)}>${label}<//>`)}</nav>
     </aside>
-    <div className=${`fb-body ${wide || api.user.role === 'manager' ? 'wide' : ''}`}>
+    <div className=${`fb-body ${wide || api.user.role !== 'admin' ? 'wide' : ''}`}>
       ${shortcuts}
       <main id="content" className="fb-feed"><div className="content">${children}</div></main>
-      ${wide || api.user.role === 'manager' ? null : html`<${RailWidgets} api=${api} />`}
+      ${wide || api.user.role !== 'admin' ? null : html`<${RailWidgets} api=${api} />`}
     </div>
   </div>`;
 }
@@ -631,6 +634,7 @@ function RegisterEmployer({ api }) {
 
 function CandidateHome({ api }) {
   const mine = api.db.applications.filter((item) => item.candidateId === api.user.id && item.status !== 'draft');
+  const [openId, setOpenId] = useState('');
   const cards = [
     ['Total applications', mine.length],
     ['Under review', mine.filter((item) => item.status === 'submitted' || item.status === 'in_progress').length],
@@ -640,22 +644,25 @@ function CandidateHome({ api }) {
   return html`<${Shell} api=${api} active="candidate-home"><div data-screen="candidate-home">
     <${PageHead} eyebrow="Candidate" title="Your applications" lede="Ranks are for you alone. A rank is not a hiring decision."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>
     <section className="stats">${cards.map(([label, value]) => html`<article className="panel stat" key=${label}><strong className="num">${value}</strong><span>${label}</span></article>`)}</section>
-    ${mine.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Application ID</th><th>Job title</th><th>Company</th><th>Applied</th><th>Status</th><th>Rank</th><th>Applicants</th><th></th></tr></thead><tbody>
+    ${mine.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Application ID</th><th>Job title</th><th>Problem statement</th><th>Company</th><th>Applied</th><th>Status</th><th>Rank</th><th>Applicants</th><th></th></tr></thead><tbody>
       ${mine.map((application) => {
         const job = api.db.jobs.find((item) => item.id === application.jobId);
         const company = job ? companyById(api.db, job.companyId) : null;
         const rank = ownRank(api.db, application);
         const applicants = api.db.applications.filter((item) => item.jobId === application.jobId && item.status !== 'draft').length;
+        const open = openId === application.id;
         return html`<tr key=${application.id}>
           <td data-label="Application ID">${application.publicId}</td>
           <td data-label="Job title">${job ? job.title : 'Role'}</td>
+          <td data-label="Problem statement"><button type="button" className="problem-toggle" data-problem=${application.id} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpenId(open ? '' : application.id)}>${clip(job && job.problem && job.problem.description)}</button></td>
           <td data-label="Company">${company ? company.name : '—'}</td>
           <td data-label="Applied">${formatWhen(application.submittedAt)}</td>
           <td data-label="Status"><${StatusBadge} status=${application.status} /></td>
           <td data-label="Rank"><${RankMark} rank=${rank && rank.rank} total=${rank && rank.totalEvaluated} /></td>
           <td data-label="Applicants" className="num">${applicants}</td>
           <td data-label="Action"><button className="btn secondary" type="button" onClick=${() => api.go('candidate-application', { id: application.id })}>View</button></td>
-        </tr>`;
+        </tr>
+        ${open ? html`<tr className="problem-row" key=${`${application.id}-problem`}><td colspan="9"><${ProblemDetail} job=${job} /></td></tr>` : null}`;
       })}
     </tbody></table></div>` : html`<${Empty} title="No applications yet" body="Find a role, read the business challenge, and submit a CV with a four-part solution."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>`}
   </div><//>`;

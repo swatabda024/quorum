@@ -104,6 +104,10 @@ async function main() {
     await click(send, sessionId, "document.querySelector('[name=username]').value='arjun.mehta'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true");
     const candidate = await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-home]') ? document.body.innerText : ''");
     assert(candidate.includes('Rank 1'), 'candidate rank missing');
+    assert(candidate.toLowerCase().includes('problem statement') && !candidate.toLowerCase().includes('your hiring feed'), 'problem column missing');
+    await click(send, sessionId, "document.querySelector('[data-problem]').click(); true");
+    const brief = await waitFor(send, sessionId, "document.body.innerText.includes('Business background') && document.body.innerText.includes('Expected outcome') ? 'brief' : ''");
+    assert(brief === 'brief', 'problem expand missing');
     for (const secret of secrets) assert(!candidate.includes(secret), `candidate leaked ${secret}`);
     assert(!candidate.includes('Neha Kulkarni') && !candidate.includes('Fatima Qureshi'), 'other candidates visible');
     await shot(send, sessionId, 'candidate.png');
