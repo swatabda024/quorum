@@ -103,8 +103,37 @@ function RankMark({ rank, total }) {
   const tone = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : 'neutral';
   return html`<span className=${`rank ${tone}`}>Rank ${rank} of ${total}</span>`;
 }
+function initials(name) {
+  return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+}
+function Avatar({ name, size = '' }) {
+  return html`<span className=${`avatar ${size}`} aria-hidden="true">${initials(name)}</span>`;
+}
 function Logo({ onClick }) {
-  return html`<button className="brand" type="button" onClick=${onClick}><span className="mark">Q</span>Quorum</button>`;
+  return html`<button className="brand" type="button" onClick=${onClick}><span className="mark">q</span>Quorum</button>`;
+}
+function RailWidgets({ api }) {
+  const company = api.user.companyId ? companyById(api.db, api.user.companyId) : null;
+  if (api.user.role === 'candidate') {
+    const count = api.db.applications.filter((item) => item.candidateId === api.user.id && item.status !== 'draft').length;
+    return html`<aside className="fb-rail right">
+      <div className="fb-widget"><h3>Your hiring feed</h3><p>You have ${count} application${count === 1 ? '' : 's'}. Rank is visible only to you until the employer reviews.</p><button className="btn wide" type="button" onClick=${() => api.go('candidate-jobs')}>Browse open roles</button></div>
+      <div className="fb-widget"><h3>Merit snapshot</h3><p>Final score uses 70% problem solution and 30% CV match for each job.</p></div>
+    </aside>`;
+  }
+  if (api.user.role === 'manager') {
+    const jobs = api.db.jobs.filter((job) => job.managerId === api.user.id).length;
+    return html`<aside className="fb-rail right">
+      <div className="fb-widget"><h3>${company ? company.name : 'Company'}</h3><p>${company ? `Status: ${STATUS_LABEL[company.status] || company.status}.` : 'Company details appear after registration.'}</p></div>
+      <div className="fb-widget"><h3>Employer tools</h3><p>${jobs} job${jobs === 1 ? '' : 's'} on this account. Read the Top 3, then set hiring status separately.</p><button className="btn wide" type="button" onClick=${() => api.go('manager-new')}>Create job</button></div>
+    </aside>`;
+  }
+  const pendingCompanies = api.db.companies.filter((item) => item.status === 'pending').length;
+  const pendingJobs = api.db.jobs.filter((item) => item.status === 'in_review').length;
+  return html`<aside className="fb-rail right">
+    <div className="fb-widget"><h3>Approvals queue</h3><p>${pendingCompanies} compan${pendingCompanies === 1 ? 'y' : 'ies'} and ${pendingJobs} job${pendingJobs === 1 ? '' : 's'} waiting for review.</p></div>
+    <div className="fb-widget"><h3>Admin note</h3><p>Hiring manager phone numbers and emails stay visible only in admin views.</p></div>
+  </aside>`;
 }
 function PageHead({ eyebrow, title, lede, children }) {
   return html`<header className="page-head"><div><p className="eyebrow">${eyebrow}</p><h1>${title}</h1>${lede ? html`<p className="lede">${lede}</p>` : null}</div><div className="page-actions">${children}</div></header>`;
@@ -154,26 +183,40 @@ function Stepper({ steps, current }) {
 function Shell({ api, active, children }) {
   const [open, setOpen] = useState(false);
   const items = api.user.role === 'candidate'
-    ? [['candidate-home', 'Dashboard'], ['candidate-jobs', 'Find jobs'], ['candidate-profile', 'Profile']]
+    ? [['candidate-home', 'Home', '🏠'], ['candidate-jobs', 'Jobs', '💼'], ['candidate-profile', 'Profile', '👤']]
     : api.user.role === 'manager'
-      ? [['manager-home', 'Dashboard'], ['manager-new', 'Create job']]
-      : [['admin-home', 'Overview'], ['admin-candidates', 'Candidates'], ['admin-companies', 'Companies'], ['admin-jobs', 'Jobs'], ['admin-applications', 'Applications']];
+      ? [['manager-home', 'Home', '🏠'], ['manager-new', 'Create job', '➕']]
+      : [['admin-home', 'Overview', '🏠'], ['admin-candidates', 'Candidates', '👤'], ['admin-companies', 'Companies', '🏢'], ['admin-jobs', 'Jobs', '💼'], ['admin-applications', 'Applications', '📝']];
   const company = api.user.companyId ? companyById(api.db, api.user.companyId) : null;
-  return html`<div className=${`shell ${open ? 'nav-open' : ''}`}>
+  const shortcuts = html`<aside className="fb-rail left">
+    <button type="button" className="fb-shortcut" onClick=${() => api.go(homeFor(api.user))}><span className="ico"><${Avatar} name=${api.user.name} size="sm" /></span><span>${api.user.name}</span></button>
+    ${items.map(([name, label, icon]) => html`<button key=${name} type="button" className=${`fb-shortcut ${active === name ? 'active' : ''}`} onClick=${() => { setOpen(false); api.go(name); }}><span className="ico">${icon}</span><span>${label}</span></button>`)}
+    <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}><span className="ico">⎋</span><span>Log out</span></button>
+  </aside>`;
+  return html`<div className=${`shell fb-app ${open ? 'nav-open' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
-    <aside className="sidebar">
-      <${Logo} onClick=${() => api.go(homeFor(api.user))} />
-      <p className="eyebrow">${api.user.role === 'manager' ? 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</p>
-      <div className="who"><strong>${api.user.name}</strong><span className="muted">${company ? company.name : api.user.designation || 'Member'}</span></div>
-      <nav className="side-nav">
-        ${items.map(([name, label]) => html`<button key=${name} type="button" className=${active === name ? 'active' : ''} onClick=${() => { setOpen(false); api.go(name); }}>${label}</button>`)}
-      </nav>
-      <button className="side-out" type="button" data-go="logout" onClick=${() => api.go('logout')}>Log out</button>
-    </aside>
+    <header className="fb-topbar">
+      <div className="fb-topbar-inner">
+        <${Logo} onClick=${() => api.go(homeFor(api.user))} />
+        <div className="fb-search"><input placeholder="Search Quorum" aria-label="Search Quorum" /></div>
+        <div className="fb-top-actions">
+          <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
+          ${items.slice(0, 2).map(([name, label]) => html`<button key=${name} type="button" className=${`fb-pill ${active === name ? 'active' : ''}`} onClick=${() => api.go(name)}>${label}</button>`)}
+          <button type="button" className="fb-profile" onClick=${() => api.go(api.user.role === 'candidate' ? 'candidate-profile' : homeFor(api.user))}>
+            <${Avatar} name=${api.user.name} />
+            <span>${api.user.role === 'manager' ? (company && company.name) || 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</span>
+          </button>
+        </div>
+      </div>
+    </header>
     <button className="scrim" type="button" aria-label="Close menu" onClick=${() => setOpen(false)}></button>
-    <div className="workspace">
-      <header className="topbar"><button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button><span className="top-title">Where Talent Meets Merit</span></header>
-      <main id="content" className="content">${children}</main>
+  <aside className="sidebar" aria-hidden="true">
+      <nav className="side-nav">${items.map(([name, label]) => html`<button key=${name} type="button" className=${active === name ? 'active' : ''} onClick=${() => { setOpen(false); api.go(name); }}>${label}</button>`)}</nav>
+    </aside>
+    <div className="fb-body">
+      ${shortcuts}
+      <main id="content" className="fb-feed"><div className="content">${children}</div></main>
+      <${RailWidgets} api=${api} />
     </div>
   </div>`;
 }
@@ -285,10 +328,10 @@ function Showcase({ api }) {
   </div>`;
 }
 function Landing({ api }) {
-  return html`<div className="stage" data-screen="landing">
+  return html`<div className="fb-public" data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
-    <div className="stage-wrap">
-    <header className="topnav">
+    <header className="fb-header">
+    <div className="topnav">
       <${Logo} onClick=${() => api.go('landing')} />
       <nav className="nav-links">
         <button type="button" className="current" onClick=${() => document.getElementById('employers').scrollIntoView()}>For Employers</button>
@@ -297,8 +340,10 @@ function Landing({ api }) {
         <button type="button" onClick=${() => api.go('login', { role: 'candidate' })}>Sign in</button>
         <button className="btn" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>Post a Job</button>
       </nav>
+    </div>
     </header>
-    <section className="hero stage-hero" id="content">
+    <div className="fb-wrap">
+    <section className="hero" id="content">
       <div>
         <h1>Quality Hiring, <span className="grad">Simplified.</span></h1>
         <p className="subhead">Call the right candidates for interviews with a smarter, niche filter.</p>
@@ -378,7 +423,7 @@ function Login({ api, role }) {
     sessionStorage.setItem(SESSION_KEY, user.id);
     api.go(homeFor(user), { userId: user.id });
   }
-  return html`<div className="auth-screen" data-screen="login"><form className="panel auth-card" onSubmit=${onSubmit}>
+  return html`<div className="auth-screen fb-auth" data-screen="login"><form className="panel auth-card" onSubmit=${onSubmit}>
     <${Logo} onClick=${() => api.go('landing')} />
     <p className="eyebrow">${role || 'candidate'}</p>
     <h1>${title}</h1>
@@ -528,9 +573,12 @@ function CandidateJobs({ api }) {
   return html`<${Shell} api=${api} active="candidate-jobs"><div data-screen="candidate-jobs">
     <${PageHead} eyebrow="Find jobs" title="Open roles" lede="Search by the work, or start from the roles closest to your profile." />
     ${recommended.length && !applied.q && !applied.industry ? html`<section className="section"><h2>Recommended opportunities</h2><p className="fine">Based on the CV and profile on this account. This is not a merit rank.</p>${recommended.map(({ job }) => html`<${JobCard} key=${job.id} api=${api} job=${job} />`)}</section>` : null}
-    <form className="panel" onSubmit=${onSearch}>
+    <form className="panel feed-post" data-role="job-filters" onSubmit=${onSearch}>
+      <div className="composer feed-composer">
+        <${Avatar} name=${api.user.name} size="sm" />
+        <input name="q" placeholder="Search jobs, companies, skills..." aria-label="Search jobs" />
+      </div>
       <div className="filters">
-        <input name="q" placeholder="Job title or keyword" />
         <select name="industry"><option value="">Industry</option>${CATALOG.industries.map((item) => html`<option key=${item}>${item}</option>`)}</select>
         <select name="department"><option value="">Department</option>${CATALOG.departments.map((item) => html`<option key=${item}>${item}</option>`)}</select>
         <select name="experience"><option value="">Experience</option><option value="0-3">0–3 years</option><option value="4-7">4–7 years</option><option value="8-12">8–12 years</option><option value="13-40">13+ years</option></select>
@@ -547,14 +595,20 @@ function CandidateJobs({ api }) {
 }
 function JobCard({ api, job }) {
   const company = companyById(api.db, job.companyId);
-  return html`<article className="panel job-card">
-    <div>
+  return html`<article className="panel feed-post job-card">
+    <header className="feed-head">
+      <${Avatar} name=${company ? company.name : 'Company'} size="sm" />
+      <div className="feed-meta"><strong>${company ? company.name : 'Company'}</strong><small>${job.location} · ${formatWhen(job.createdAt)}</small></div>
+    </header>
+    <div className="feed-body">
       <h3>${job.title}</h3>
       <${JobFacts} job=${job} company=${company ? company.name : 'Company'} />
       <p className="muted">${job.jd.overview}</p>
-      <p className="fine">Posted ${formatWhen(job.createdAt)}</p>
     </div>
-    <button className="btn" type="button" onClick=${() => api.go('candidate-job', { id: job.id })}>View details</button>
+    <div className="feed-actions">
+      <button className="btn" type="button" onClick=${() => api.go('candidate-job', { id: job.id })}>View role</button>
+      <button className="btn secondary" type="button" onClick=${() => api.go('candidate-job', { id: job.id })}>Read challenge</button>
+    </div>
   </article>`;
 }
 function CandidateJob({ api }) {

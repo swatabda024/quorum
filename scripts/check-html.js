@@ -105,13 +105,13 @@ async function main() {
     assert(!candidate.includes('Neha Kulkarni') && !candidate.includes('Fatima Qureshi'), 'other candidates visible');
     await shot(send, sessionId, 'candidate.png');
 
-    await click(send, sessionId, "[...document.querySelectorAll('.side-nav button')].find((button) => button.textContent === 'Find jobs').click(); true");
+    await click(send, sessionId, "[...document.querySelectorAll('.fb-shortcut, .fb-pill, .side-nav button')].find((button) => button.textContent.includes('Jobs')).click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-jobs]') ? 'jobs' : ''");
-    await click(send, sessionId, "document.querySelector('[name=industry]').value='Healthcare'; document.querySelector('form').requestSubmit(); true");
+    await click(send, sessionId, "document.querySelector('[name=industry]').value='Healthcare'; document.querySelector('[data-role=job-filters]').requestSubmit(); true");
     const filtered = await waitFor(send, sessionId, "document.body.innerText.includes('Clinical Operations Manager') ? document.body.innerText : ''");
     assert(!filtered.includes('Digital Lending Compliance Manager'), 'industry filter failed');
 
-    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'View details' && button.closest('article').innerText.includes('Patient Experience Lead')).click(); true");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'View role' && button.closest('article').innerText.includes('Patient Experience Lead')).click(); true");
     const detail = await waitFor(send, sessionId, "document.body.innerText.includes('Your Business Challenge') ? document.body.innerText : ''");
     for (const secret of secrets) assert(!detail.includes(secret), `job leaked ${secret}`);
     assert(detail.includes('Lumen Health'), 'company missing');
@@ -161,7 +161,7 @@ async function main() {
     await click(send, sessionId, "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true");
     const admin = await waitFor(send, sessionId, "document.querySelector('[data-screen=admin-home]') ? document.body.innerText : ''");
     assert(admin.includes('20') && admin.includes('Candidates'), 'admin counts');
-    await click(send, sessionId, "[...document.querySelectorAll('.side-nav button')].find((button) => button.textContent === 'Companies').click(); true");
+    await click(send, sessionId, "[...document.querySelectorAll('.fb-shortcut, .fb-pill, .side-nav button')].find((button) => button.textContent.includes('Companies')).click(); true");
     await waitFor(send, sessionId, "document.body.innerText.includes('Sable Logistics') ? 'companies' : ''");
     await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Approve' && button.closest('tr') && button.closest('tr').innerText.includes('Sable Logistics')).click(); true");
     await waitFor(send, sessionId, "document.querySelector('.modal') ? 'modal' : ''");
