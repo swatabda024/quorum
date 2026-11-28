@@ -24,6 +24,7 @@ assert(db.users.filter((user) => user.role === 'candidate').length >= 20, 'candi
 assert(db.users.filter((user) => user.role === 'manager').length >= 3, 'managers');
 assert(db.jobs.length >= 8, 'jobs');
 assert(db.applications.length >= 40, 'applications');
+assert(db.jobs.every((job) => db.applications.filter((item) => item.jobId === job.id).length >= 99), 'about 100 applications per job');
 assert(db.jobs.every((job) => job.jd && job.jd.overview && job.problem && job.problem.description), 'jd and problem');
 assert(new Set(db.applications.map((item) => item.publicId)).size === db.applications.length, 'unique application ids');
 db.applications.forEach((item) => {

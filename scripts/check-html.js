@@ -179,7 +179,7 @@ async function main() {
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true");
     const admin = await waitFor(send, sessionId, "document.querySelector('[data-screen=admin-home]') ? document.body.innerText : ''");
-    assert(admin.includes('20') && admin.includes('Candidates'), 'admin counts');
+    assert(admin.includes('100') && admin.includes('Candidates'), 'admin counts');
     await click(send, sessionId, "[...document.querySelectorAll('.fb-shortcut, .fb-pill, .side-nav button')].find((button) => button.textContent.includes('Companies')).click(); true");
     await waitFor(send, sessionId, "document.body.innerText.includes('Sable Logistics') ? 'companies' : ''");
     await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Approve' && button.closest('tr') && button.closest('tr').innerText.includes('Sable Logistics')).click(); true");

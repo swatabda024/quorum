@@ -89,6 +89,40 @@ function buildSeed() {
     ['u-tara', 'tara.menon', 'Tara Menon', 'tara.menon@example.com', '9811112121', 'Experience Manager', 7, 'Healthcare', 'Customer Experience', ['patient experience', 'complaint handling', 'process design'], 'MBA, TISS', ['Lumen Clinics'], 'Mumbai']
   ];
   const candidates = profiles.map((row) => person(...row));
+  const firstNames = ['Aarav', 'Ananya', 'Ishaan', 'Diya', 'Reyansh', 'Myra', 'Vivaan', 'Kiara', 'Arnav', 'Sara', 'Shaurya', 'Navya', 'Advait', 'Anvi', 'Kabir', 'Aanya', 'Krish', 'Pari', 'Dev', 'Meher'];
+  const lastNames = ['Bose', 'Nair', 'Ghosh', 'Shetty'];
+  const tracks = [
+    ['Financial Services', 'Risk and Compliance', ['KYC', 'regulatory writing', 'complaint handling', 'credit risk'], 'Compliance Analyst', 'B.Com, Mumbai University'],
+    ['Financial Services', 'Operations', ['loan origination', 'process design', 'vendor management', 'financial analysis'], 'Credit Analyst', 'MBA, NMIMS'],
+    ['Financial Services', 'Product', ['financial analysis', 'SQL', 'process design', 'stakeholder management'], 'Product Analyst', 'B.Tech, VIT'],
+    ['Manufacturing', 'Quality', ['quality systems', 'lean manufacturing', 'root cause analysis', 'SAP'], 'Quality Engineer', 'B.Tech, COEP Pune'],
+    ['Manufacturing', 'Supply Chain', ['supply planning', 'forecasting', 'SAP', 'vendor management'], 'Supply Planner', 'MBA, Great Lakes'],
+    ['Healthcare', 'Clinical Operations', ['clinical operations', 'process design', 'vendor management', 'stakeholder management'], 'Clinical Coordinator', 'MBA, TISS'],
+    ['Healthcare', 'Analytics', ['data analysis', 'SQL', 'Python', 'process design'], 'Data Analyst', 'M.Sc. Statistics, Chennai'],
+    ['Healthcare', 'Customer Experience', ['patient experience', 'complaint handling', 'process design', 'stakeholder management'], 'Experience Associate', 'MBA, TISS']
+  ];
+  for (let i = 0; i < 80; i += 1) {
+    const first = firstNames[i % firstNames.length];
+    const last = lastNames[Math.floor(i / firstNames.length)];
+    const track = tracks[i % tracks.length];
+    const username = `${first}.${last}.${i + 1}`.toLowerCase();
+    const years = 3 + (i % 12);
+    candidates.push(person(
+      `u-sample-${i + 1}`,
+      username,
+      `${first} ${last}`,
+      `${username}@example.com`,
+      `97${String(10000000 + i)}`,
+      track[3],
+      years,
+      track[0],
+      track[1],
+      track[2],
+      track[4],
+      ['Sample Works', 'Field Office'],
+      CATALOG.locations[i % CATALOG.locations.length]
+    ));
+  }
   candidates.forEach((candidate) => { candidate.cvText = cvText(candidate); });
 
   const jobs = [
@@ -215,34 +249,43 @@ function buildSeed() {
   ];
 
   const applications = [];
-  const levels = [3, 3, 2, 1, 2];
-  const statuses = ['in_progress', 'shortlisted', 'viewed', 'rejected', 'submitted'];
+  const statuses = ['submitted', 'in_progress', 'viewed', 'shortlisted', 'rejected'];
+  const reserved = new Set(['job-credit-ops:u-divya', 'job-data:u-tara', 'job-supply:u-harsh']);
   let seq = 24001;
-  for (let j = 0; j < jobs.length; j += 1) {
-    for (let k = 0; k < 5; k += 1) {
-      const candidate = candidates[(j * 3 + k) % candidates.length];
-      const quality = j === 0 && k === 0 ? 3 : levels[k];
-      const status = j === 3 && k === 0 ? 'selected' : statuses[k];
-      const created = new Date(Date.UTC(2026, 10, 18 + j, 6, k * 10, 0)).toISOString();
-      applications.push({
-        id: `app-${jobs[j].id}-${candidate.id}`,
-        publicId: `QR-${seq}`,
-        jobId: jobs[j].id,
-        candidateId: candidate.id,
-        cvFileName: candidate.cvFileName,
-        cvText: candidate.cvText,
-        solution: solutionFor(jobs[j], quality),
-        files: {},
-        status,
-        holdEvaluation: false,
-        notes: status === 'shortlisted' ? [{ at: created, by: jobs[j].managerId, text: 'Preliminary read is strong enough to discuss. Hiring decision is still open.' }] : [],
-        history: [{ at: created, status: 'submitted', by: candidate.id }, { at: created, status, by: jobs[j].managerId }],
-        createdAt: created,
-        submittedAt: created
-      });
-      seq += 1;
-    }
+  function addApplication(job, candidate, quality, status, hold, created) {
+    applications.push({
+      id: `app-${job.id}-${candidate.id}`,
+      publicId: `QR-${seq}`,
+      jobId: job.id,
+      candidateId: candidate.id,
+      cvFileName: candidate.cvFileName,
+      cvText: candidate.cvText,
+      solution: solutionFor(job, quality),
+      files: {},
+      status,
+      holdEvaluation: hold,
+      notes: status === 'shortlisted' ? [{ at: created, by: job.managerId, text: 'Preliminary read is strong enough to discuss. Hiring decision is still open.' }] : [],
+      history: hold ? [{ at: created, status: 'submitted', by: candidate.id }] : [{ at: created, status: 'submitted', by: candidate.id }, { at: created, status, by: job.managerId }],
+      createdAt: created,
+      submittedAt: created
+    });
+    seq += 1;
   }
+  jobs.forEach((job) => {
+    candidates.forEach((candidate, index) => {
+      if (reserved.has(`${job.id}:${candidate.id}`)) return;
+      if (job.id === 'job-experience' && candidate.id === 'u-arjun') return;
+      let quality = 1;
+      if (job.id === 'job-lending') {
+        if (candidate.id === 'u-arjun' || candidate.id === 'u-neha') quality = 3;
+        else if (candidate.id === 'u-rohan') quality = 2;
+      } else if (index % 11 === 0) quality = 3;
+      else if (index % 4 === 0) quality = 2;
+      const status = job.id === 'job-quality' && candidate.id === 'u-sanjay' ? 'selected' : statuses[index % statuses.length];
+      const created = new Date(Date.UTC(2026, 10, 1 + (index % 26), 4 + (index % 8), index % 60, 0)).toISOString();
+      addApplication(job, candidate, quality, status, false, created);
+    });
+  });
 
   const pendingPairs = [
     ['job-credit-ops', 'u-divya'],

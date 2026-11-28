@@ -1,6 +1,6 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
-const STORE_KEY = 'quorum-marketplace-v1';
+const STORE_KEY = 'quorum-marketplace-v2';
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {
