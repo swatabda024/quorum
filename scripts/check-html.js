@@ -91,13 +91,15 @@ async function main() {
     await send('Runtime.enable', {}, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Page.navigate', { url: fileUrl }, sessionId);
-    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Job seeker') && document.body.innerText.includes('Hiring manager') ? document.body.innerText : ''");
-    assert(landing.includes('Admin'), 'landing role options');
-    const roleCount = await waitFor(send, sessionId, "document.querySelectorAll('.role-tile').length === 3 ? 'ok' : ''");
+    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Hi, I am Quorum.') && document.body.innerText.includes('Hiring manager') ? document.body.innerText : ''");
+    assert(landing.includes('The candidate') && landing.includes('Admin'), 'landing role options');
+    const roleCount = await waitFor(send, sessionId, "document.querySelector('[data-cta=candidate]') && document.querySelector('[data-cta=employer]') && document.querySelector('[data-cta=admin]') ? 'ok' : ''");
     assert(roleCount === 'ok', 'landing has three role cards');
     await shot(send, sessionId, 'landing.png');
 
     await click(send, sessionId, "document.querySelector('[data-cta=candidate]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=signin]') ? 'signin' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='arjun.mehta'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true");
     const candidate = await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-home]') ? document.body.innerText : ''");
@@ -142,12 +144,16 @@ async function main() {
     await click(send, sessionId, "document.querySelector('[data-go=logout]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-cta=employer]') ? 'home' : ''");
     await click(send, sessionId, "document.querySelector('[data-cta=employer]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=signin]') ? 'signin' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
     await click(send, sessionId, "document.querySelector('a.brand').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=landing]') && location.hash === '#/landing' ? 'logo' : ''");
     await click(send, sessionId, "document.querySelector('[data-cta=employer]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=signin]') ? 'signin' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
@@ -164,6 +170,8 @@ async function main() {
     await click(send, sessionId, "document.querySelector('[data-go=logout]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-cta=admin]') ? 'home' : ''");
     await click(send, sessionId, "document.querySelector('[data-cta=admin]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=signin]') ? 'signin' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true");
     const admin = await waitFor(send, sessionId, "document.querySelector('[data-screen=admin-home]') ? document.body.innerText : ''");

@@ -309,7 +309,37 @@ tbody tr:hover { background: #fafbfe; }
 .signup-green { background: #42b72a; color: #fff; width: 100%; min-height: 48px; font-size: 1.05rem; border: 0; border-radius: 6px; font-weight: 600; }
 .signup-green:hover { background: #36a420; }
 .land-foot { background: #fff; padding: 20px 24px; color: var(--muted); font-size: 12px; text-align: center; border-top: 1px solid var(--line); }
-.land-reset { margin-top: 10px; }
+.land-reset { margin-top: 18px; }
+.talk-stage { width: min(680px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 28px; display: grid; gap: 14px; }
+.talk-bubble { display: flex; align-items: flex-start; gap: 10px; max-width: 100%; animation: talk-in 0.45s ease both; }
+.talk-bubble.from-you { justify-content: flex-end; }
+.talk-bubble.from-you p { background: var(--accent); color: white; border-radius: 18px 18px 4px 18px; }
+.talk-bubble.from-q > div { display: grid; gap: 8px; }
+.talk-line, .talk-bubble p { background: white; border-radius: 18px 18px 18px 4px; box-shadow: var(--shadow-soft); padding: 12px 16px; font-size: 1.05rem; line-height: 1.4; }
+.talk-line.d2 { animation-delay: 0.45s; }
+.talk-line.d3 { animation-delay: 0.9s; }
+.talk-choices { display: flex; flex-wrap: wrap; gap: 10px; animation: talk-in 0.45s ease both; }
+.talk-choices.d4 { animation-delay: 1.35s; }
+.talk-choices button { border: 0; background: white; color: var(--ink); border-radius: 999px; min-height: 48px; padding: 0 18px; font-weight: 700; box-shadow: var(--shadow-soft); }
+.talk-choices button:hover { background: var(--accent-soft); color: var(--accent); }
+.talk-choices .talk-ghost { background: #42b72a; color: white; }
+.talk-choices .talk-ghost:hover { background: #36a420; color: white; }
+.talk-choices .talk-quiet { background: transparent; box-shadow: none; color: var(--muted); font-weight: 600; min-height: 36px; }
+.mark.sm { width: 36px; height: 36px; font-size: 1.05rem; flex: none; }
+.talk-form { display: grid; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; animation: talk-in 0.45s ease both; }
+.talk-form-label { font-weight: 700; }
+.landing.talk-moved .talk-stage { animation: talk-shift 0.55s ease; }
+.guide-cursor, .guide-ring { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; border-radius: 50%; }
+.guide-cursor { width: 10px; height: 10px; background: #1877f2; }
+.guide-ring { width: 36px; height: 36px; border: 1.5px solid rgba(24, 119, 242, 0.9); }
+@keyframes talk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes talk-shift { from { transform: translateY(28px); } to { transform: none; } }
+@media (pointer: fine) {
+  .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: none; }
+}
+@media (pointer: coarse) {
+  .guide-cursor, .guide-ring { display: none; }
+}
 .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 56px; padding: 0 16px; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
 .tb-right { justify-content: flex-end; }
@@ -461,6 +491,9 @@ tbody tr:hover { background: #fafbfe; }
 @media (max-width: 980px) {
   .hero, .split, .steps, .trio, .two, .top3, .grid-2, .job-card, .proof { grid-template-columns: 1fr; }
   .land-main { grid-template-columns: minmax(0, 1fr); text-align: center; padding-top: 28px; }
+  .talk-stage { padding-top: 28px; }
+  .talk-choices { flex-direction: column; }
+  .talk-choices button { width: 100%; }
   .weights { justify-content: center; }
   .land-sub, .tagline { margin-inline: auto; }
   .wordmark { margin-left: 0; font-size: 48px; }
@@ -496,7 +529,9 @@ tbody tr:hover { background: #fafbfe; }
   .table-wrap { background: transparent; border: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art { animation: none; transition: none; }
+  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage { animation: none; transition: none; }
+  .guide-cursor, .guide-ring { display: none; }
+  .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
   .device-stage { transform: none; }
   .slides > article.on { transform: none; }
 }

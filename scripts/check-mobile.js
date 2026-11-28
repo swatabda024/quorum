@@ -68,13 +68,13 @@ async function main() {
     const startedWait = Date.now();
     let ready = '';
     while (!ready && Date.now() - startedWait < 10000) {
-      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Job seeker') && document.body.innerText.includes('Hiring manager') ? 'yes' : ''", returnByValue: true }, sessionId);
+      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('The candidate') && document.body.innerText.includes('Hiring manager') ? 'yes' : ''", returnByValue: true }, sessionId);
       ready = result.result && result.result.value;
       if (!ready) await sleep(150);
     }
     if (!ready) throw new Error('landing not ready');
     const gate = await send('Runtime.evaluate', {
-      expression: `JSON.stringify((() => { const shell = document.querySelector('.land-main'); const cards = document.querySelector('.role-tiles'); if (!shell || !cards) return null; const shellRect = shell.getBoundingClientRect(); const cardRect = cards.getBoundingClientRect(); return { shellWidth: Math.round(shellRect.width), cardWidth: Math.round(cardRect.width), cards: cards.children.length, stacked: getComputedStyle(shell).gridTemplateColumns.split(' ').length === 1 }; })())`,
+      expression: `JSON.stringify((() => { const shell = document.querySelector('.talk-stage'); const cards = document.querySelector('.talk-choices'); if (!shell || !cards) return null; const shellRect = shell.getBoundingClientRect(); const cardRect = cards.getBoundingClientRect(); return { shellWidth: Math.round(shellRect.width), cardWidth: Math.round(cardRect.width), cards: cards.children.length, stacked: getComputedStyle(cards).flexDirection === 'column' }; })())`,
       returnByValue: true
     }, sessionId);
     const metrics = JSON.parse(gate.result.value);
@@ -83,6 +83,8 @@ async function main() {
     const image = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
     fs.writeFileSync(path.join(shots, 'mobile-landing.png'), Buffer.from(image.data, 'base64'));
     await send('Runtime.evaluate', { expression: "document.querySelector('[data-cta=candidate]').click(); true", returnByValue: true }, sessionId);
+    await sleep(200);
+    await send('Runtime.evaluate', { expression: "document.querySelector('[data-cta=signin]').click(); true", returnByValue: true }, sessionId);
     await sleep(300);
     await send('Runtime.evaluate', { expression: "document.querySelector('[name=username]').value='arjun.mehta'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true", returnByValue: true }, sessionId);
     const startedHome = Date.now();

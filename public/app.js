@@ -1,5 +1,5 @@
 const html = htm.bind(React.createElement);
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 const STORE_KEY = 'quorum-marketplace-v1';
 const SESSION_KEY = 'quorum-user';
 
@@ -380,15 +380,72 @@ function Showcase({ api }) {
     </div>
   </div>`;
 }
-const LANDING_ROLE = { candidate: 'Job seeker', manager: 'Hiring manager', admin: 'Admin' };
-const LANDING_TILES = [
-  ['candidate', 'Job seeker', 'candidate', 'linear-gradient(135deg,#1877f2,#00a3ff)', '👤'],
-  ['manager', 'Hiring manager', 'employer', 'linear-gradient(135deg,#0f8a7a,#2abba7)', '💼'],
-  ['admin', 'Admin', 'admin', 'linear-gradient(135deg,#4b4f56,#7a2fe0)', '🛡'],
-];
+const ROLE_REPLY = { candidate: 'The candidate', manager: 'Hiring manager', admin: 'Admin' };
+function GuideCursor() {
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || reduce) return undefined;
+    let x = window.innerWidth * 0.22;
+    let y = window.innerHeight * 0.34;
+    let rx = x;
+    let ry = y;
+    let tx = x;
+    let ty = y;
+    let grown = false;
+    let guiding = false;
+    let frame = 0;
+    function pointAtChoice() {
+      const choice = document.querySelector('[data-cta=candidate]');
+      if (!choice) return;
+      const rect = choice.getBoundingClientRect();
+      tx = rect.left + rect.width * 0.5;
+      ty = rect.top - 16;
+    }
+    function tick() {
+      if (guiding) pointAtChoice();
+      x += (tx - x) * 0.34;
+      y += (ty - y) * 0.34;
+      rx += (tx - rx) * 0.12;
+      ry += (ty - ry) * 0.12;
+      if (dotRef.current) dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${grown ? 0.55 : 1})`;
+      if (ringRef.current) ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${grown ? 1.65 : 1})`;
+      frame = requestAnimationFrame(tick);
+    }
+    function follow(event) {
+      guiding = false;
+      tx = event.clientX;
+      ty = event.clientY;
+      const node = event.target && event.target.closest ? event.target.closest('button, a, input, select, textarea, summary') : null;
+      grown = Boolean(node);
+    }
+    const arm = setTimeout(() => { guiding = true; }, 1400);
+    window.addEventListener('pointermove', follow);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      clearTimeout(arm);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', follow);
+    };
+  }, []);
+  return html`<div className="guide-ring" ref=${ringRef} aria-hidden="true"></div><div className="guide-cursor" ref=${dotRef} aria-hidden="true"></div>`;
+}
 function Landing({ api }) {
-  const [role, setRole] = useState('candidate');
+  const [role, setRole] = useState('');
+  const [mode, setMode] = useState('');
   const [error, setError] = useState('');
+  const threadRef = useRef(null);
+  useEffect(() => {
+    const node = threadRef.current && threadRef.current.querySelector('.talk-latest');
+    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [role, mode]);
+  function pick(next) {
+    setRole(next);
+    setMode('');
+    setError('');
+  }
   function onSubmit(event) {
     event.preventDefault();
     const data = new FormData(event.target);
@@ -400,38 +457,49 @@ function Landing({ api }) {
     sessionStorage.setItem(SESSION_KEY, user.id);
     api.go(homeFor(user), { userId: user.id });
   }
-  return html`<div className="landing" data-screen="landing">
+  const follow = role === 'candidate'
+    ? 'Then I will help you find a job.'
+    : role === 'manager'
+      ? 'Then I will help you find the right candidate.'
+      : 'You look after Quorum.';
+  return html`<div className=${`landing talk ${role ? 'talk-moved' : ''}`} data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
-    <div className="land-main" id="content">
-      <section className="land-copy">
-        <h1 className="wordmark">quorum</h1>
-        <p className="tagline">Quality hiring, simplified — call the right candidates with a smarter filter.</p>
-        <p className="land-sub">Every job carries a real business problem. Candidates submit a CV and a structured solution. You see a preliminary Top 3 ranked on merit, then make the hiring decision.</p>
-        <div className="weights">
-          <div className="weight"><b>70%</b><div><strong>Problem solution</strong><span className="muted">Scope, systems, solution, workflow</span></div></div>
-          <div className="weight cv"><b>30%</b><div><strong>CV fit</strong><span className="muted">Match with the job description</span></div></div>
+    <${GuideCursor} />
+    <div className="talk-stage" id="content" ref=${threadRef}>
+      <article className="talk-bubble from-q">
+        <span className="mark sm" aria-hidden="true">q</span>
+        <div>
+          <p className="talk-line">Hi, I am Quorum.</p>
+          <p className="talk-line d2">I help you either find a job or find the right candidate.</p>
+          <p className="talk-line d3">Who are you?</p>
         </div>
-      </section>
-      <section className="land-auth">
-        <div className="login-card panel">
-          <p className="role-head">Continue as</p>
-          <div className="role-tiles">
-            ${LANDING_TILES.map(([value, label, cta, color, icon]) => html`<button key=${value} type="button" className="role-tile" data-cta=${cta} data-role=${value} aria-pressed=${role === value ? 'true' : 'false'} onClick=${() => { setRole(value); setError(''); }}>
-              <div className="pic" style=${{ background: color }} aria-hidden="true">${icon}</div>
-              <span>${label}</span>
-            </button>`)}
+      </article>
+      ${role ? null : html`<div className="talk-choices d4">
+        <button type="button" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}>The candidate</button>
+        <button type="button" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}>Hiring manager</button>
+        <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
+      </div>`}
+      ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>
+        <article className="talk-bubble from-q ${mode === 'signin' ? '' : 'talk-latest'}">
+          <span className="mark sm" aria-hidden="true">q</span>
+          <div>
+            <p>${follow}</p>
+            <p>${role === 'admin' ? 'Sign in to open the admin desk.' : 'Sign in, or create an account?'}</p>
           </div>
-          <form className="land-form" onSubmit=${onSubmit}>
-            <input className="input-lg" name="username" autocomplete="username" placeholder="Email or username" required />
-            <input className="input-lg" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
-            ${error ? html`<p className="banner bad">${error}</p>` : null}
-            <${Button} type="submit">Log in as ${LANDING_ROLE[role]}<//>
-          </form>
+        </article>
+        ${mode === 'signin' ? null : html`<div className="talk-choices">
+          <button type="button" data-cta="signin" onClick=${() => setMode('signin')}>Sign in</button>
+          ${role === 'admin' ? null : html`<button type="button" className="talk-ghost" onClick=${() => api.go(role === 'manager' ? 'register-employer' : 'register-candidate')}>Create an account</button>`}
+        </div>`}
+        ${mode === 'signin' ? html`<form className="talk-form talk-latest" onSubmit=${onSubmit}>
+          <p className="talk-form-label">Sign in as ${ROLE_REPLY[role]}</p>
+          <input className="input-lg" name="username" autocomplete="username" placeholder="Email or username" required />
+          <input className="input-lg" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
+          ${error ? html`<p className="banner bad">${error}</p>` : null}
+          <${Button} type="submit">Continue<//>
           <${DemoAccess} role=${role} />
-          ${role === 'admin' ? html`<p className="fine center">Admin accounts are created outside registration.</p>` : html`<p className="center land-signup"><button className="btn signup-green" type="button" onClick=${() => api.go(role === 'manager' ? 'register-employer' : 'register-candidate')}>Create new ${role === 'manager' ? 'hiring manager' : 'job seeker'} account</button></p>`}
-        </div>
-        <p className="fine center land-reset"><button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
-      </section>
+        </form>` : null}` : null}
+      <p className="fine center land-reset"><button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
     </div>
     <footer className="land-foot">Quorum · merit-based hiring · Runs in this browser on this device.</footer>
   </div>`;
