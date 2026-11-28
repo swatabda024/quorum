@@ -93,7 +93,7 @@ async function main() {
     await send('Page.navigate', { url: fileUrl }, sessionId);
     const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Job seeker') && document.body.innerText.includes('Hiring manager') ? document.body.innerText : ''");
     assert(landing.includes('Admin'), 'landing role options');
-    const roleCount = await waitFor(send, sessionId, "document.querySelectorAll('.role-card').length === 3 ? 'ok' : ''");
+    const roleCount = await waitFor(send, sessionId, "document.querySelectorAll('.role-tile').length === 3 ? 'ok' : ''");
     assert(roleCount === 'ok', 'landing has three role cards');
     await shot(send, sessionId, 'landing.png');
 

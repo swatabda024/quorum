@@ -161,7 +161,8 @@ function JobFacts({ job, company }) {
 }
 function Challenge({ job }) {
   const problem = job.problem || {};
-  return html`<section className="challenge">
+  return html`<section className="challenge post">
+    <div className=${`problem${(problem.description || '').length > 140 ? ' long' : ''}`}><small>Your business challenge</small><p>${problem.description || ''}</p></div>
     <p className="eyebrow">Separate from the job description</p>
     <h2>Your Business Challenge</h2>
     <div className="block"><h3>Business background</h3><p className="prose">${problem.background}</p></div>
@@ -195,18 +196,21 @@ function Shell({ api, active, children }) {
   </aside>`;
   return html`<div className=${`shell fb-app ${open ? 'nav-open' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
-    <header className="fb-topbar">
-      <div className="fb-topbar-inner">
+    <header className="fb-topbar topbar">
+      <div className="tb-left">
         <${Logo} onClick=${() => api.go(homeFor(api.user))} />
         <div className="fb-search"><input placeholder="Search Quorum" aria-label="Search Quorum" /></div>
-        <div className="fb-top-actions">
-          <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
-          ${items.slice(0, 2).map(([name, label]) => html`<button key=${name} type="button" className=${`fb-pill ${active === name ? 'active' : ''}`} onClick=${() => api.go(name)}>${label}</button>`)}
-          <button type="button" className="fb-profile" onClick=${() => api.go(api.user.role === 'candidate' ? 'candidate-profile' : homeFor(api.user))}>
-            <${Avatar} name=${api.user.name} />
-            <span>${api.user.role === 'manager' ? (company && company.name) || 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</span>
-          </button>
-        </div>
+      </div>
+      <nav className="navtabs" aria-label="Primary">
+        ${items.map(([name, label, icon]) => html`<button key=${name} type="button" className=${`navtab ${active === name ? 'on' : ''}`} aria-label=${label} title=${label} onClick=${() => api.go(name)}><span aria-hidden="true">${icon}</span></button>`)}
+      </nav>
+      <div className="tb-right">
+        <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
+        <span className="rolepill">${api.user.role === 'manager' ? 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</span>
+        <button type="button" className="fb-profile" onClick=${() => api.go(api.user.role === 'candidate' ? 'candidate-profile' : homeFor(api.user))}>
+          <${Avatar} name=${api.user.name} />
+          <span>${api.user.name.split(' ')[0]}</span>
+        </button>
       </div>
     </header>
     <button className="scrim" type="button" aria-label="Close menu" onClick=${() => setOpen(false)}></button>
@@ -327,33 +331,60 @@ function Showcase({ api }) {
     </div>
   </div>`;
 }
+const LANDING_ROLE = { candidate: 'Job seeker', manager: 'Hiring manager', admin: 'Admin' };
+const LANDING_TILES = [
+  ['candidate', 'Job seeker', 'candidate', 'linear-gradient(135deg,#1877f2,#00a3ff)', '👤'],
+  ['manager', 'Hiring manager', 'employer', 'linear-gradient(135deg,#0f8a7a,#2abba7)', '💼'],
+  ['admin', 'Admin', 'admin', 'linear-gradient(135deg,#4b4f56,#7a2fe0)', '🛡'],
+];
 function Landing({ api }) {
-  return html`<div className="fb-public landing-gate" data-screen="landing">
+  const [role, setRole] = useState('candidate');
+  const [error, setError] = useState('');
+  function onSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const key = clean(data.get('username')).toLowerCase();
+    const password = String(data.get('password') || '');
+    const user = api.db.users.find((item) => (item.username === key || String(item.email || '').toLowerCase() === key) && item.password === password);
+    if (!user || user.role !== role) { setError('Those details do not match this sign-in.'); return; }
+    if (user.status === 'suspended') { setError('This account is suspended. An admin can activate it.'); return; }
+    sessionStorage.setItem(SESSION_KEY, user.id);
+    api.go(homeFor(user), { userId: user.id });
+  }
+  return html`<div className="landing" data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
-    <main className="gate-shell" id="content">
-      <${Logo} onClick=${() => api.go('landing')} />
-      <p className="gate-tag">Where Talent Meets Merit</p>
-      <h1>Welcome to Quorum</h1>
-      <p className="lede gate-lede">Choose one path to continue.</p>
-      <div className="role-cards" aria-label="Sign in options">
-        <button className="panel role-card" type="button" data-cta="candidate" onClick=${() => api.go('login', { role: 'candidate' })}>
-          <span className="role-ico" aria-hidden="true">👤</span>
-          <strong>Job seeker</strong>
-          <span className="muted">Browse roles, upload your CV, and submit your solution to the business problem.</span>
-        </button>
-        <button className="panel role-card" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>
-          <span className="role-ico" aria-hidden="true">💼</span>
-          <strong>Hiring manager</strong>
-          <span className="muted">Post jobs with a problem statement, review ranked candidates, and run hiring.</span>
-        </button>
-        <button className="panel role-card" type="button" data-cta="admin" onClick=${() => api.go('login', { role: 'admin' })}>
-          <span className="role-ico" aria-hidden="true">🛡</span>
-          <strong>Admin</strong>
-          <span className="muted">Approve companies and jobs, and oversee marketplace activity.</span>
-        </button>
-      </div>
-      <p className="fine gate-foot">Demo data runs in this browser. <button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
-    </main>
+    <div className="land-main" id="content">
+      <section className="land-copy">
+        <h1 className="wordmark">quorum</h1>
+        <p className="tagline">Quality hiring, simplified — call the right candidates with a smarter filter.</p>
+        <p className="land-sub">Every job carries a real business problem. Candidates submit a CV and a structured solution. You see a preliminary Top 3 ranked on merit, then make the hiring decision.</p>
+        <div className="weights">
+          <div className="weight"><b>70%</b><div><strong>Problem solution</strong><span className="muted">Scope, systems, solution, workflow</span></div></div>
+          <div className="weight cv"><b>30%</b><div><strong>CV fit</strong><span className="muted">Match with the job description</span></div></div>
+        </div>
+      </section>
+      <section className="land-auth">
+        <div className="login-card panel">
+          <p className="role-head">Continue as</p>
+          <div className="role-tiles">
+            ${LANDING_TILES.map(([value, label, cta, color, icon]) => html`<button key=${value} type="button" className="role-tile" data-cta=${cta} data-role=${value} aria-pressed=${role === value ? 'true' : 'false'} onClick=${() => { setRole(value); setError(''); }}>
+              <div className="pic" style=${{ background: color }} aria-hidden="true">${icon}</div>
+              <span>${label}</span>
+            </button>`)}
+          </div>
+          <form className="land-form" onSubmit=${onSubmit}>
+            <input className="input-lg" name="username" autocomplete="username" placeholder="Email or username" required />
+            <input className="input-lg" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
+            ${error ? html`<p className="banner bad">${error}</p>` : null}
+            <${Button} type="submit">Log in as ${LANDING_ROLE[role]}<//>
+          </form>
+          <${DemoAccess} role=${role} />
+          ${role === 'admin' ? html`<p className="fine center">Admin accounts are created outside registration.</p>` : html`<p className="center land-signup"><button className="btn signup-green" type="button" onClick=${() => api.go(role === 'manager' ? 'register-employer' : 'register-candidate')}>Create new ${role === 'manager' ? 'hiring manager' : 'job seeker'} account</button></p>`}
+        </div>
+        <p className="fine center land-reset"><button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
+      </section>
+    </div>
+    <footer className="land-foot">Quorum · merit-based hiring · Runs in this browser on this device.</footer>
   </div>`;
 }
 

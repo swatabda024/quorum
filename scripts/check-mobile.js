@@ -74,7 +74,7 @@ async function main() {
     }
     if (!ready) throw new Error('landing not ready');
     const gate = await send('Runtime.evaluate', {
-      expression: `JSON.stringify((() => { const shell = document.querySelector('.gate-shell'); const cards = document.querySelector('.role-cards'); if (!shell || !cards) return null; const shellRect = shell.getBoundingClientRect(); const cardRect = cards.getBoundingClientRect(); return { shellWidth: Math.round(shellRect.width), cardWidth: Math.round(cardRect.width), cards: cards.children.length, stacked: getComputedStyle(cards).gridTemplateColumns.split(' ').length === 1 }; })())`,
+      expression: `JSON.stringify((() => { const shell = document.querySelector('.land-main'); const cards = document.querySelector('.role-tiles'); if (!shell || !cards) return null; const shellRect = shell.getBoundingClientRect(); const cardRect = cards.getBoundingClientRect(); return { shellWidth: Math.round(shellRect.width), cardWidth: Math.round(cardRect.width), cards: cards.children.length, stacked: getComputedStyle(shell).gridTemplateColumns.split(' ').length === 1 }; })())`,
       returnByValue: true
     }, sessionId);
     const metrics = JSON.parse(gate.result.value);
