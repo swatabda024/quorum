@@ -248,7 +248,7 @@ function Shell({ api, active, children, wide }) {
     <a className="skip" href="#content" onClick=${(event) => { event.preventDefault(); const node = document.getElementById('content'); if (node) node.scrollIntoView(); }}>Skip to content</a>
     <header className="fb-topbar topbar">
       <div className="tb-left">
-        <${Logo} href=${hrefFor(home)} onClick=${(event) => { event.preventDefault(); api.go(home); }} />
+        <${Logo} href="#/landing" onClick=${(event) => { event.preventDefault(); api.go('landing'); }} />
         <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
       <nav className="navtabs" aria-label="Primary">
@@ -1322,7 +1322,7 @@ function App() {
   useEffect(() => {
     const needs = NEEDS[route.name];
     if (needs && (!user || user.role !== needs)) setRoute({ name: user ? homeFor(user) : 'landing', id: '', role: '', tab: '' });
-    else if (user && ['landing', 'login', 'register-candidate', 'register-employer'].includes(route.name)) setRoute({ name: homeFor(user), id: '', role: '', tab: '' });
+    else if (user && ['login', 'register-candidate', 'register-employer'].includes(route.name)) setRoute({ name: homeFor(user), id: '', role: '', tab: '' });
   }, [route.name, userId]);
   useEffect(() => {
     function onHash() {
