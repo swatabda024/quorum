@@ -2,15 +2,21 @@
 
 Local hiring workspace. Candidates submit a CV and a BRD. Hiring managers see the top 3 scored people for each opening. One admin sees every record, including hiring manager details that candidates never see.
 
-## Start
+## Open the website
 
-From this folder, with Node.js 18 or newer:
+Double-click this file, or open it in your browser:
+
+`D:\Swata\Cursor projects\HR\index.html`
+
+That file is the whole site. It does not need a server. Sign-in details are on the login screens and in the table below.
+
+The same folder also has a small server, if you prefer that:
 
 ```
 node server.js
 ```
 
-Open http://127.0.0.1:3000
+Then open http://127.0.0.1:3000. That needs Node.js 18 or newer.
 
 No install step and no API key. Scores are computed in the app. Records are stored in `data/db.json`. Delete that file and the files in `data/uploads`, then start again, to reset the demo.
 
@@ -40,8 +46,7 @@ Related wording counts together, for example complaint and grievance redressal. 
 
 ## Main files
 
-- `server.js` — pages and sign-in
-- `lib/score.js` — the rubric
-- `lib/demo-data.js` — the seeded job and candidates
-- `lib/db.js` — the JSON store
+- `index.html` — the page to open
+- `public/desk.js` — sign-in, applications, and scoring for that page
 - `public/styles.css` — the three role layouts
+- `server.js` — the optional local server
