@@ -1,7 +1,7 @@
 {
   "name": "talent-desk",
   "private": true,
-  "description": "Local talent acquisition workspace. No install step.",
+  "description": "Quorum, a local merit-based hiring marketplace. Open index.html. No install step.",
   "scripts": {
     "start": "node server.js"
   }

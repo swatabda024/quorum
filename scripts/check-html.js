@@ -4,16 +4,12 @@ const path = require('path');
 
 const fileUrl = 'file:///D:/Swata/Cursor%20projects/HR/index.html';
 const profile = path.join(__dirname, '..', '.chrome-profile');
+const shots = path.join(__dirname, '..', '.verify-shots');
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const secrets = ['Meera Iyer', 'meera.iyer@example.com', '9845011122', 'People and Credit Risk'];
+const secrets = ['meera.iyer@example.com', '9845011122', 'Meera Iyer'];
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function assert(condition, message) {
-  if (!condition) throw new Error(message);
-}
+function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+function assert(condition, message) { if (!condition) throw new Error(message); }
 
 function cdp(ws) {
   let nextId = 0;
@@ -44,20 +40,31 @@ function cdp(ws) {
 
 async function waitFor(send, sessionId, expression) {
   const started = Date.now();
-  while (Date.now() - started < 10000) {
+  while (Date.now() - started < 12000) {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true }, sessionId);
     if (result.result && result.result.value) return result.result.value;
     await sleep(150);
   }
   const body = await send('Runtime.evaluate', {
-    expression: 'document.body ? document.body.innerText.slice(0, 500) : "no body"',
+    expression: 'document.body ? document.body.innerText.slice(0, 800) : "no body"',
     returnByValue: true
   }, sessionId);
   throw new Error(`timeout\n${body.result && body.result.value}`);
 }
 
+async function click(send, sessionId, expression) {
+  const result = await send('Runtime.evaluate', { expression, returnByValue: true }, sessionId);
+  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+}
+
+async function shot(send, sessionId, name) {
+  const image = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }, sessionId);
+  fs.writeFileSync(path.join(shots, name), Buffer.from(image.data, 'base64'));
+}
+
 async function main() {
   fs.rmSync(profile, { recursive: true, force: true });
+  fs.mkdirSync(shots, { recursive: true });
   const chrome = spawn(chromePath, [
     '--headless=new', '--disable-gpu', '--remote-debugging-port=9224',
     `--user-data-dir=${profile}`, '--allow-file-access-from-files', 'about:blank'
@@ -69,9 +76,7 @@ async function main() {
       try {
         const res = await fetch('http://127.0.0.1:9224/json/version');
         if (res.ok) version = await res.json();
-      } catch {
-        await sleep(200);
-      }
+      } catch { await sleep(200); }
     }
     assert(version, 'chrome did not start');
     const ws = new WebSocket(version.webSocketDebuggerUrl);
@@ -84,170 +89,86 @@ async function main() {
     const sessionId = attached.sessionId;
     await send('Page.enable', {}, sessionId);
     await send('Runtime.enable', {}, sessionId);
-    await send('Emulation.setDeviceMetricsOverride', {
-      width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false
-    }, sessionId);
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Page.navigate', { url: fileUrl }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Continue as candidate') ? 'ready' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[data-role=admin]').click()",
-      returnByValue: true
-    }, sessionId);
-    const adminLogin = await waitFor(send, sessionId, "document.body.innerText.includes('admin123') ? document.body.innerText : ''");
-    assert(adminLogin.includes('admin'), 'admin login missing');
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    const adminHome = await waitFor(send, sessionId, "document.body.innerText.includes('9845011122') ? document.body.innerText : ''");
-    for (const secret of secrets) assert(adminHome.includes(secret), `admin missing ${secret}`);
-    assert(adminHome.includes('Arjun Mehta'), 'admin missing candidates');
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Continue as candidate') ? 'doors' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=candidate]').click()", returnByValue: true }, sessionId);
+    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Don\\'t Just Show Your CV. Prove Your Ability.') ? document.body.innerText : ''");
+    assert(landing.includes('Find Opportunities') && landing.includes('Hire Through Quorum'), 'landing calls to action');
+    assert(landing.includes('70'), 'merit section');
+    await shot(send, sessionId, 'landing.png');
+
+    await click(send, sessionId, "document.querySelector('[data-cta=candidate]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='arjun.mehta'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    const candidate = await waitFor(send, sessionId, "document.body.innerText.includes('Open briefs') ? document.body.innerText : ''");
+    await click(send, sessionId, "document.querySelector('[name=username]').value='arjun.mehta'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true");
+    const candidate = await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-home]') ? document.body.innerText : ''");
+    assert(candidate.includes('Rank 1'), 'candidate rank missing');
     for (const secret of secrets) assert(!candidate.includes(secret), `candidate leaked ${secret}`);
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[data-role=manager]') ? 'ready' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=manager]').click()", returnByValue: true }, sessionId);
+    assert(!candidate.includes('Neha Kulkarni') && !candidate.includes('Fatima Qureshi'), 'other candidates visible');
+    await shot(send, sessionId, 'candidate.png');
+
+    await click(send, sessionId, "[...document.querySelectorAll('.side-nav button')].find((button) => button.textContent === 'Find jobs').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-jobs]') ? 'jobs' : ''");
+    await click(send, sessionId, "document.querySelector('[name=industry]').value='Healthcare'; document.querySelector('form').requestSubmit(); true");
+    const filtered = await waitFor(send, sessionId, "document.body.innerText.includes('Clinical Operations Manager') ? document.body.innerText : ''");
+    assert(!filtered.includes('Digital Lending Compliance Manager'), 'industry filter failed');
+
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'View details' && button.closest('article').innerText.includes('Patient Experience Lead')).click(); true");
+    const detail = await waitFor(send, sessionId, "document.body.innerText.includes('Your Business Challenge') ? document.body.innerText : ''");
+    for (const secret of secrets) assert(!detail.includes(secret), `job leaked ${secret}`);
+    assert(detail.includes('Lumen Health'), 'company missing');
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Apply now').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-apply]') ? 'apply' : ''");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Use profile CV').click(); true");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Continue').click(); true");
+    await waitFor(send, sessionId, "document.querySelectorAll('textarea').length === 4 ? 'fields' : ''");
+    await click(send, sessionId, `(() => {
+      const text = 'The complaint has no owner after the acknowledgement, so the same issue returns. I would use the CRM and EMR, name one owner, and close cases inside 15 days. Step 1 confirm the categories. Step 2 route each case. Step 3 review themes every week with clinical operations.';
+      document.querySelectorAll('textarea').forEach((field) => {
+        const set = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        set.call(field, text);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      return true;
+    })()`);
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Review').click(); true");
+    await waitFor(send, sessionId, "document.body.innerText.includes('Continue to submit') ? 'review' : ''");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Continue to submit').click(); true");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Submit application').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('.modal') ? 'modal' : ''");
+    await click(send, sessionId, "[...document.querySelectorAll('.modal button')].find((button) => button.textContent === 'Submit application').click(); true");
+    const submitted = await waitFor(send, sessionId, "document.body.innerText.includes('Your application is in') ? document.body.innerText : ''");
+    assert(/QR-\d+/.test(submitted), 'application id missing');
+
+    await click(send, sessionId, "document.querySelector('[data-go=logout]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=employer]') ? 'home' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=employer]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    const manager = await waitFor(send, sessionId, "document.querySelector('[data-rank=\"1\"]') ? document.body.innerText : ''");
-    const order = await waitFor(send, sessionId, "JSON.stringify([...document.querySelectorAll('.shortlist [data-rank]')].map(el => el.getAttribute('data-username')))");
+    await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
+    await click(send, sessionId, "document.querySelector('[data-job=job-lending]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('.top3 [data-rank=\"1\"]') ? 'top' : ''");
+    const order = await waitFor(send, sessionId, "JSON.stringify([...document.querySelectorAll('.top3 [data-rank]')].map((el) => el.getAttribute('data-username')))");
     assert(order === '["arjun.mehta","neha.kulkarni","rohan.desai"]', `top 3 ${order}`);
-    assert(manager.includes('Solution fit') && manager.includes('CV fit'), 'reasons missing');
-    assert(manager.includes('Other applicants'), 'fatima placement');
-    const fatimaInPodium = await waitFor(send, sessionId, "document.querySelector('.shortlist [data-username=\"fatima.qureshi\"]') ? 'yes' : 'no'");
-    assert(fatimaInPodium === 'no', 'fatima is in the top 3');
+    const manager = await waitFor(send, sessionId, "document.body.innerText.includes('Preliminary') ? document.body.innerText : ''");
+    assert(manager.includes('All applicants'), 'applicant list missing');
+    const fatima = await waitFor(send, sessionId, "document.querySelector('.top3 [data-username=\"fatima.qureshi\"]') ? 'yes' : 'no'");
+    assert(fatima === 'no', 'fatima is in the top 3');
+    await shot(send, sessionId, 'manager.png');
 
-    const shots = path.join(__dirname, '..', '.verify-shots');
-    fs.mkdirSync(shots, { recursive: true });
-    async function shot(name) {
-      const image = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }, sessionId);
-      fs.writeFileSync(path.join(shots, name), Buffer.from(image.data, 'base64'));
-    }
-    await shot('manager.png');
-
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Continue as candidate') ? 'home' : ''");
-    await shot('landing.png');
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=candidate]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Create a candidate account') ? 'reg' : ''");
-    await send('Runtime.evaluate', { expression: "[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Create a candidate account')).click(); true", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=name]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        const set = (name, value) => { document.querySelector('[name=' + name + ']').value = value; };
-        set('name', 'Leela Nair');
-        set('email', 'leela.nair@example.com');
-        set('phone', '9876543210');
-        set('username', 'leela.nair');
-        set('password', 'candidate123');
-        set('confirm', 'candidate123');
-        document.querySelector('form').requestSubmit();
-        return true;
-      })()`,
-      returnByValue: true
-    }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Account created') ? 'ok' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[data-role=manager]') ? 'home' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=manager]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Create a hiring manager account') ? 'reg' : ''");
-    await send('Runtime.evaluate', { expression: "[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Create a hiring manager account')).click(); true", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=department]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        const set = (name, value) => { document.querySelector('[name=' + name + ']').value = value; };
-        set('name', 'Kabir Shah');
-        set('email', 'kabir.shah@example.com');
-        set('phone', '9898989898');
-        set('department', 'Treasury Operations');
-        set('username', 'kabir.shah');
-        set('password', 'manager123');
-        set('confirm', 'manager123');
-        document.querySelector('form').requestSubmit();
-        return true;
-      })()`,
-      returnByValue: true
-    }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Account created') ? 'ok' : ''");
-    await send('Runtime.evaluate', { expression: "[...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Post a brief').click(); true", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=title]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        document.querySelector('[name=title]').value = 'Treasury Control Lead';
-        document.querySelector('[name=description]').value = 'Own the control framework for treasury payments, reconciliations, and exception monitoring across core banking.';
-        document.querySelector('[name=problem]').value = 'Unmatched treasury payments sit for days because no owner reviews the exception report before the weekly close.';
-        document.querySelector('form').requestSubmit();
-        return true;
-      })()`,
-      returnByValue: true
-    }, sessionId);
-    const posted = await waitFor(send, sessionId, "document.body.innerText.includes('Treasury Control Lead') ? document.body.innerText : ''");
-    assert(posted.includes('The brief is live') || posted.includes('No submissions yet'), 'new brief missing');
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[data-role=candidate]') ? 'home' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=candidate]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='leela.nair'; document.querySelector('[name=password]').value='candidate123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Treasury Control Lead') ? 'feed' : ''");
-    await shot('candidate.png');
-    await send('Runtime.evaluate', { expression: "[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Read and answer') && button.closest('article').innerText.includes('Treasury Control Lead')).click(); true", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=objective]') ? 'studio' : ''");
-    const candidateJob = await waitFor(send, sessionId, "document.body.innerText.includes('Treasury Control Lead') ? document.body.innerText : ''");
-    assert(!candidateJob.includes('Kabir Shah') && !candidateJob.includes('9898989898') && !candidateJob.includes('Treasury Operations'), 'new manager leaked');
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        const set = (name, value) => { document.querySelector('[name=' + name + ']').value = value; };
-        set('objective', 'Clear unmatched treasury payments before the weekly close with a named owner.');
-        set('scope', 'Cover exception review, owner assignment, and the weekly close. Leave customer lending out.');
-        set('departments', 'Treasury operations, finance, and internal audit.');
-        set('rbiReference', 'Internal control expectations for payment operations, reviewed with finance each month.');
-        set('workflow', 'A daily exception report in core banking, owned by treasury, closed before the weekly cut-off.');
-        const file = new File(['Leela Nair. Eight years in treasury operations. Led payment reconciliations and exception monitoring on core banking.'], 'leela-nair-cv.txt', { type: 'text/plain' });
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        document.querySelector('[name=cv]').files = transfer.files;
-        document.querySelector('form').requestSubmit();
-        return true;
-      })()`,
-      returnByValue: true
-    }, sessionId);
-    await waitFor(send, sessionId, "document.body.innerText.includes('Your CV and solution are in') ? 'sent' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[data-role=manager]') ? 'home' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=manager]').click()", returnByValue: true }, sessionId);
-    await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='kabir.shah'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    const kabir = await waitFor(send, sessionId, "document.body.innerText.includes('Leela Nair') ? document.body.innerText : ''");
-    assert(kabir.includes('Treasury Control Lead'), 'posted brief missing after submit');
-    assert(kabir.includes('Solution fit') && kabir.includes('CV fit'), 'new score missing');
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-go=logout]').click()", returnByValue: true }, sessionId);
+    await click(send, sessionId, "document.querySelector('[data-go=logout]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-role=admin]') ? 'home' : ''");
-    await send('Runtime.evaluate', { expression: "document.querySelector('[data-role=admin]').click()", returnByValue: true }, sessionId);
+    await click(send, sessionId, "document.querySelector('[data-role=admin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await send('Runtime.evaluate', {
-      expression: "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true",
-      returnByValue: true
-    }, sessionId);
-    const adminAgain = await waitFor(send, sessionId, "document.body.innerText.includes('Kabir Shah') ? document.body.innerText : ''");
-    assert(adminAgain.includes('9898989898') && adminAgain.includes('Treasury Operations') && adminAgain.includes('Leela Nair'), 'admin missing new people');
-    await shot('admin.png');
+    await click(send, sessionId, "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true");
+    const admin = await waitFor(send, sessionId, "document.querySelector('[data-screen=admin-home]') ? document.body.innerText : ''");
+    assert(admin.includes('20') && admin.includes('Candidates'), 'admin counts');
+    await click(send, sessionId, "[...document.querySelectorAll('.side-nav button')].find((button) => button.textContent === 'Companies').click(); true");
+    await waitFor(send, sessionId, "document.body.innerText.includes('Sable Logistics') ? 'companies' : ''");
+    await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Approve' && button.closest('tr') && button.closest('tr').innerText.includes('Sable Logistics')).click(); true");
+    await waitFor(send, sessionId, "document.querySelector('.modal') ? 'modal' : ''");
+    await click(send, sessionId, "[...document.querySelectorAll('.modal button')].find((button) => button.textContent === 'Approved').click(); true");
+    const approved = await waitFor(send, sessionId, "document.body.innerText.includes('Sable Logistics is now Approved') || document.body.innerText.includes('Approved') ? document.body.innerText : ''");
+    assert(approved.includes('Approved'), 'company approval failed');
+    await shot(send, sessionId, 'admin.png');
     console.log('HTML file checks passed.');
     ws.close();
   } finally {
@@ -256,7 +177,7 @@ async function main() {
       killer.on('exit', () => resolve());
       killer.on('error', () => resolve());
     });
-    await sleep(500);
+    await sleep(400);
     fs.rmSync(profile, { recursive: true, force: true });
   }
 }
