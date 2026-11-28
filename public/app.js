@@ -178,44 +178,117 @@ function Shell({ api, active, children }) {
   </div>`;
 }
 
+function letters(name) {
+  return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+}
+function shortLines(text) {
+  return String(text || '').split(/\. +/).map((line) => line.replace(/\.$/, '').trim()).filter(Boolean).slice(0, 3);
+}
+function Showcase({ api }) {
+  const job = api.db.jobs.find((item) => item.id === 'job-lending') || api.db.jobs[0];
+  const company = job ? companyById(api.db, job.companyId) : null;
+  const ranked = job ? jobApplications(api.db, job.id) : { evaluated: [] };
+  const top = ranked.evaluated.slice(0, 3);
+  const rest = ranked.evaluated.slice(3);
+  const [slide, setSlide] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [pane, setPane] = useState('jd');
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setTimeout(() => setSlide((current) => (current === 0 ? 1 : 0)), 5500);
+    return () => clearTimeout(timer);
+  }, [slide, paused]);
+  function move(step) { setSlide((current) => (current + step + 2) % 2); }
+  return html`<div className="device-wrap" onMouseEnter=${() => setPaused(true)} onMouseLeave=${() => setPaused(false)} onFocus=${() => setPaused(true)} onBlur=${() => setPaused(false)}>
+    <div className="device" data-slide=${String(slide)} role="region" aria-roledescription="carousel" aria-label="Quorum preview">
+      <div className="device-bar"><span className="device-back">← Back</span><span>${slide === 1 ? 'Top 3 candidates' : 'Job and challenge'}</span></div>
+      <div className="slides">
+        <article className=${slide === 0 ? 'on' : ''}>
+          <div className="device-job">
+            <span className="job-ico">JD</span>
+            <div><h2>${job ? job.title : 'Role'}</h2><p>${company ? company.name : 'Company'}${job ? ` · ${job.location}` : ''}</p></div>
+          </div>
+          <div className="device-tabs">
+            <button type="button" className=${pane === 'jd' ? 'active' : ''} onClick=${() => setPane('jd')}>Job description</button>
+            <button type="button" className=${pane === 'problem' ? 'active' : ''} onClick=${() => setPane('problem')}>Problem statement</button>
+          </div>
+          ${pane === 'jd' ? html`<div><h3>Job description</h3><ul>${shortLines(job && job.jd.responsibilities).map((line) => html`<li key=${line}>${line}</li>`)}</ul></div>` : html`<div className="challenge-mini"><h3>Your Business Challenge</h3><p>${job ? job.problem.description : ''}</p></div>`}
+        </article>
+        <article className=${slide === 1 ? 'on' : ''}>
+          <h2>Top 3 candidates</h2>
+          <p className="device-note">Preliminary rank for this role. Hiring status stays with the employer.</p>
+          ${top.map((row) => {
+            const person = api.db.users.find((user) => user.id === row.candidateId);
+            return html`<div className="rank-row" key=${row.id}>
+              <span className=${`spot s${row.rank}`}>${row.rank}</span>
+              <span className=${`ava a${row.rank}`}>${letters(person && person.name)}</span>
+              <span className="who-line"><strong>${person ? person.name : 'Candidate'}</strong><small>${person ? person.designation : ''}</small></span>
+              <span className=${`scorepill p${row.rank}`}><b className="num">${row.evaluation.finalScore}</b><small>/100</small></span>
+              <span className=${`rankchip c${row.rank}`}>Rank #${row.rank}</span>
+            </div>`;
+          })}
+          ${rest.length ? html`<div className="queue"><span className="queue-faces">${rest.slice(0, 3).map((row) => {
+            const person = api.db.users.find((user) => user.id === row.candidateId);
+            return html`<span key=${row.id} className="ava tiny">${letters(person && person.name)}</span>`;
+          })}</span><span><strong>Other candidates</strong><small>Rank ${rest[0].rank}–${rest[rest.length - 1].rank}</small></span></div>` : null}
+        </article>
+      </div>
+    </div>
+    <div className="carousel-nav">
+      <button type="button" className="carousel-arrow" aria-label="Previous slide" onClick=${() => move(-1)}>←</button>
+      <div className="dots">
+        <button type="button" data-dot="0" className=${slide === 0 ? 'on' : ''} aria-label="Show the job and business challenge" aria-current=${slide === 0 ? 'true' : 'false'} onClick=${() => setSlide(0)}></button>
+        <button type="button" data-dot="1" className=${slide === 1 ? 'on' : ''} aria-label="Show the ranked candidates" aria-current=${slide === 1 ? 'true' : 'false'} onClick=${() => setSlide(1)}></button>
+      </div>
+      <button type="button" className="carousel-arrow" aria-label="Next slide" onClick=${() => move(1)}>→</button>
+    </div>
+  </div>`;
+}
 function Landing({ api }) {
-  const rows = [['A', 92, 80], ['B', 85, 95], ['C', 90, 75], ['D', 78, 95]];
-  return html`<div className="public" data-screen="landing">
+  return html`<div className="stage" data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
+    <div className="stage-wrap">
     <header className="topnav">
       <${Logo} onClick=${() => api.go('landing')} />
       <nav className="nav-links">
-        <button type="button" onClick=${() => api.go('login', { role: 'candidate' })}>Candidates</button>
-        <button type="button" onClick=${() => api.go('login', { role: 'manager' })}>Employers</button>
-        <button type="button" onClick=${() => api.go('login', { role: 'admin' })}>Admin</button>
+        <button type="button" className="current" onClick=${() => document.getElementById('employers').scrollIntoView()}>For Employers</button>
+        <button type="button" data-cta="candidate" onClick=${() => api.go('login', { role: 'candidate' })}>For Candidates</button>
+        <button type="button" onClick=${() => document.getElementById('about').scrollIntoView()}>About</button>
+        <button type="button" onClick=${() => api.go('login', { role: 'candidate' })}>Sign in</button>
+        <button className="btn" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>Post a Job</button>
       </nav>
     </header>
-    <section className="hero" id="content">
+    <section className="hero stage-hero" id="content">
       <div>
-        <p className="eyebrow">Quorum — Where Talent Meets Merit</p>
-        <h1>Don't Just Show Your CV. Prove Your Ability.</h1>
-        <p className="lede">Quorum connects ambitious professionals with employers through real-world business challenges, structured problem-solving and merit-based candidate rankings.</p>
+        <h1>Quality Hiring, <span className="grad">Simplified.</span></h1>
+        <p className="subhead">Call the right candidates for interviews with a smarter, niche filter.</p>
+        <p className="lede">Skip endless interview discussions. Hire candidates who can <strong>solve your business problems</strong>—not just those with the most polished CVs.</p>
+        <div className="rank-offer">
+          <span className="trophy" aria-hidden="true">🏆</span>
+          <p><strong>Get your Top 3 candidates ranked using:</strong></p>
+          <ul>
+            <li><b>70% weightage</b> for their solution to your business problem.</li>
+            <li><b>30% weightage</b> for their CV’s match with your Job Description.</li>
+          </ul>
+        </div>
         <div className="hero-actions">
-          <button className="btn" type="button" data-cta="candidate" onClick=${() => api.go('login', { role: 'candidate' })}>Find Opportunities</button>
-          <button className="btn secondary" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>Hire Through Quorum</button>
+          <button className="btn" type="button" onClick=${() => api.go('register-employer')}>Post a Job Free →</button>
+          <button className="btn secondary" type="button" onClick=${() => document.getElementById('about').scrollIntoView()}>Explore Platform</button>
         </div>
       </div>
-      <aside className="panel illus">
-        <h2>How a merit score is built</h2>
-        <p>An illustration of the formula. These are not live candidates.</p>
-        <div className="merit-row"><span>Problem solution</span><strong>70% of the final score</strong></div>
-        <div className="bar"><span style=${{ width: '70%' }}></span></div>
-        <div className="merit-row"><span>CV / JD match</span><strong>30% of the final score</strong></div>
-        <div className="bar cv"><span style=${{ width: '30%' }}></span></div>
-        ${rows.map(([name, solution, cv]) => html`<div className="part" key=${name}><span>Example ${name}</span><span className="num">${finalScore(solution, cv)}</span></div>`)}
-      </aside>
+      <${Showcase} api=${api} />
     </section>
-    <section className="section"><h2>How Quorum Works</h2><div className="steps">
+    <section className="proof">
+      <article><span aria-hidden="true">◎</span><div><strong>Merit-based ranking</strong><p>70% solution + 30% CV match</p></div></article>
+      <article><span aria-hidden="true">⚡</span><div><strong>Save time</strong><p>Find the best talent faster</p></div></article>
+      <article><span aria-hidden="true">◈</span><div><strong>Hire with confidence</strong><p>Transparent and fair process</p></div></article>
+    </section>
+    <section className="section" id="about"><h2>How Quorum Works</h2><div className="steps">
       <article className="panel card"><p className="eyebrow">01</p><h3>Post the problem</h3><p>The employer publishes a job description and a real business problem. One without the other cannot go live.</p></article>
       <article className="panel card"><p className="eyebrow">02</p><h3>Submit a solution</h3><p>The candidate adds a CV and four written sections: scope, systems, a recommended solution, and the workflow.</p></article>
       <article className="panel card"><p className="eyebrow">03</p><h3>Read the rank</h3><p>Each job has its own ranking. The score is preliminary. The employer still makes the hiring decision.</p></article>
     </div></section>
-    <section className="section"><h2>Built for both sides</h2><div className="split">
+    <section className="section" id="employers"><h2>Built for both sides</h2><div className="split">
       <article className="panel card"><p className="eyebrow">For candidates</p><h3>Show how you would solve the work.</h3><p>Search roles or start from your CV. You see your own rank and score for each job. You never see another candidate's identity or score.</p><button className="btn" type="button" onClick=${() => api.go('register-candidate')}>Create a candidate account</button></article>
       <article className="panel card"><p className="eyebrow">For employers</p><h3>See the top three, then decide.</h3><p>Publish a brief, read the ranked solutions, and set a hiring status separately from the score. Your phone and email stay off the job.</p><button className="btn secondary" type="button" onClick=${() => api.go('register-employer')}>Register your company</button></article>
     </div></section>
@@ -235,6 +308,7 @@ function Landing({ api }) {
     </div></section>
     <section className="section panel"><h2>Open an account</h2><p className="lede">Candidates and employers register separately. Company and job reviews sit with the admin.</p><div className="hero-actions"><button className="btn" type="button" onClick=${() => api.go('register-candidate')}>Join as a candidate</button><button className="btn secondary" type="button" onClick=${() => api.go('register-employer')}>Join as an employer</button></div></section>
     <footer className="site-footer"><span>Quorum · merit-based hiring. Scores run in this browser.</span><span><button type="button" data-role="admin" onClick=${() => api.go('login', { role: 'admin' })}>Admin sign in</button> · <button type="button" onClick=${api.reset}>Reset demo data</button></span></footer>
+    </div>
   </div>`;
 }
 

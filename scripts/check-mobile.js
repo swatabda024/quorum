@@ -37,7 +37,7 @@ function cdp(ws) {
 }
 
 async function main() {
-  fs.rmSync(profile, { recursive: true, force: true });
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch (error) { /* Chrome may still be releasing the profile. */ }
   fs.mkdirSync(shots, { recursive: true });
   const chrome = spawn(chromePath, [
     '--headless=new', '--disable-gpu', '--remote-debugging-port=9225',
@@ -68,7 +68,7 @@ async function main() {
     const startedWait = Date.now();
     let ready = '';
     while (!ready && Date.now() - startedWait < 10000) {
-      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Find Opportunities') ? 'yes' : ''", returnByValue: true }, sessionId);
+      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Quality Hiring') && document.body.innerText.includes('Simplified.') ? 'yes' : ''", returnByValue: true }, sessionId);
       ready = result.result && result.result.value;
       if (!ready) await sleep(150);
     }
@@ -110,7 +110,7 @@ async function main() {
       killer.on('error', () => resolve());
     });
     await sleep(300);
-    fs.rmSync(profile, { recursive: true, force: true });
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (error) { /* Chrome may still be releasing the profile. */ }
   }
 }
 

@@ -63,7 +63,7 @@ async function shot(send, sessionId, name) {
 }
 
 async function main() {
-  fs.rmSync(profile, { recursive: true, force: true });
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch (error) { /* Chrome may still be releasing the profile. */ }
   fs.mkdirSync(shots, { recursive: true });
   const chrome = spawn(chromePath, [
     '--headless=new', '--disable-gpu', '--remote-debugging-port=9224',
@@ -91,9 +91,9 @@ async function main() {
     await send('Runtime.enable', {}, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Page.navigate', { url: fileUrl }, sessionId);
-    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Don\\'t Just Show Your CV. Prove Your Ability.') ? document.body.innerText : ''");
-    assert(landing.includes('Find Opportunities') && landing.includes('Hire Through Quorum'), 'landing calls to action');
-    assert(landing.includes('70'), 'merit section');
+    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Quality Hiring') && document.body.innerText.includes('Simplified.') ? document.body.innerText : ''");
+    assert(landing.includes('Post a Job') && landing.includes('70% weightage'), 'landing calls to action');
+    assert(landing.includes('Top 3 candidates') && landing.includes('Arjun Mehta'), 'ranked slide');
     await shot(send, sessionId, 'landing.png');
 
     await click(send, sessionId, "document.querySelector('[data-cta=candidate]').click(); true");
@@ -178,7 +178,7 @@ async function main() {
       killer.on('error', () => resolve());
     });
     await sleep(400);
-    fs.rmSync(profile, { recursive: true, force: true });
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (error) { /* Chrome may still be releasing the profile. */ }
   }
 }
 
