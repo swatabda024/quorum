@@ -113,7 +113,6 @@ function Logo({ onClick }) {
   return html`<button className="brand" type="button" onClick=${onClick}><span className="mark">q</span>Quorum</button>`;
 }
 function RailWidgets({ api }) {
-  const company = api.user.companyId ? companyById(api.db, api.user.companyId) : null;
   if (api.user.role === 'candidate') {
     const count = api.db.applications.filter((item) => item.candidateId === api.user.id && item.status !== 'draft').length;
     return html`<aside className="fb-rail right">
@@ -121,13 +120,7 @@ function RailWidgets({ api }) {
       <div className="fb-widget"><h3>Merit snapshot</h3><p>Final score uses 70% problem solution and 30% CV match for each job.</p></div>
     </aside>`;
   }
-  if (api.user.role === 'manager') {
-    const jobs = api.db.jobs.filter((job) => job.managerId === api.user.id).length;
-    return html`<aside className="fb-rail right">
-      <div className="fb-widget"><h3>${company ? company.name : 'Company'}</h3><p>${company ? `Status: ${STATUS_LABEL[company.status] || company.status}.` : 'Company details appear after registration.'}</p></div>
-      <div className="fb-widget"><h3>Employer tools</h3><p>${jobs} job${jobs === 1 ? '' : 's'} on this account. Read the Top 3, then set hiring status separately.</p><button className="btn wide" type="button" onClick=${() => api.go('manager-new')}>Create job</button></div>
-    </aside>`;
-  }
+  if (api.user.role === 'manager') return null;
   const pendingCompanies = api.db.companies.filter((item) => item.status === 'pending').length;
   const pendingJobs = api.db.jobs.filter((item) => item.status === 'in_review').length;
   return html`<aside className="fb-rail right">
@@ -220,10 +213,10 @@ function Shell({ api, active, children, wide }) {
   <aside className="sidebar" aria-hidden="true">
       <nav className="side-nav">${items.map(([name, label]) => html`<button key=${name} type="button" className=${active === name ? 'active' : ''} onClick=${() => { setOpen(false); api.go(name); }}>${label}</button>`)}</nav>
     </aside>
-    <div className=${`fb-body ${wide ? 'wide' : ''}`}>
+    <div className=${`fb-body ${wide || api.user.role === 'manager' ? 'wide' : ''}`}>
       ${shortcuts}
       <main id="content" className="fb-feed"><div className="content">${children}</div></main>
-      ${wide ? null : html`<${RailWidgets} api=${api} />`}
+      ${wide || api.user.role === 'manager' ? null : html`<${RailWidgets} api=${api} />`}
     </div>
   </div>`;
 }
