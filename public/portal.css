@@ -286,7 +286,7 @@ tbody tr:hover { background: #fafbfe; }
 .fb-public { min-height: 100vh; background: var(--bg); color: var(--ink); }
 .landing { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
 .landing.talk {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate; height: 100vh; max-height: 100vh; overflow: hidden;
   background:
     radial-gradient(900px 520px at 0% -10%, rgba(24, 119, 242, 0.28), transparent 58%),
     radial-gradient(720px 480px at 100% 0%, rgba(42, 187, 167, 0.22), transparent 55%),
@@ -296,7 +296,7 @@ tbody tr:hover { background: #fafbfe; }
 .land-glow { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; z-index: 0; }
 .land-glow.g1 { width: 280px; height: 280px; left: -80px; top: 80px; background: rgba(24, 119, 242, 0.18); animation: glow-drift 16s ease-in-out infinite; }
 .land-glow.g2 { width: 220px; height: 220px; right: -40px; top: 40px; background: rgba(42, 187, 167, 0.2); animation: glow-drift 18s ease-in-out infinite reverse; }
-.land-glow.g3 { width: 320px; height: 320px; right: 12%; bottom: -120px; background: rgba(106, 61, 240, 0.14); animation: glow-drift 20s ease-in-out infinite; }
+.land-glow.g3 { width: 320px; height: 320px; right: 12%; bottom: 0; background: rgba(106, 61, 240, 0.14); animation: glow-drift 20s ease-in-out infinite; }
 .talk-stage, .land-foot { position: relative; z-index: 1; }
 .land-foot { background: rgba(255, 255, 255, 0.82); }
 .land-main {
@@ -328,11 +328,13 @@ tbody tr:hover { background: #fafbfe; }
 .land-signup { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #dadde1; }
 .signup-green { background: #42b72a; color: #fff; width: 100%; min-height: 48px; font-size: 1.05rem; border: 0; border-radius: 6px; font-weight: 600; }
 .signup-green:hover { background: #36a420; }
-.land-foot { background: #fff; padding: 20px 24px; color: var(--muted); font-size: 12px; text-align: center; border-top: 1px solid var(--line); }
-.land-reset { margin-top: 18px; }
-.talk-stage { width: min(820px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 28px; display: grid; gap: 14px; justify-items: center; }
-.open-show { align-content: center; min-height: calc(100vh - 120px); }
-.burst { position: relative; width: 140px; height: 140px; margin-bottom: 4px; animation: burst-gone 0.35s ease 1.2s forwards; }
+.land-foot { background: #fff; padding: 8px 16px; color: var(--muted); font-size: 12px; text-align: center; border-top: 1px solid var(--line); }
+.land-reset { margin: 0; }
+.talk-stage { width: min(920px, calc(100% - 24px)); margin: 0 auto; padding: 8px 0 4px; display: grid; gap: 8px; justify-items: center; }
+.landing.talk .talk-stage { flex: 1; min-height: 0; }
+.landing.talk.talk-moved { height: auto; max-height: none; min-height: 100vh; overflow: auto; }
+.open-show { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr) auto; width: min(920px, calc(100% - 24px)); padding-top: 6px; }
+.burst { position: absolute; left: 50%; top: 0; width: 120px; height: 110px; margin: 0; transform: translateX(-50%); z-index: 3; pointer-events: none; animation: burst-gone 0.35s ease 1.2s forwards; }
 .bomb { position: absolute; left: 34px; top: 42px; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 8%, #8ec5ff 18%, #1877f2 46%, #0b4ea8 78%); box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.12), 0 10px 18px rgba(24, 119, 242, 0.28); animation: bomb-go 1.15s cubic-bezier(.2,.8,.2,1) forwards; }
 .fuse { position: absolute; left: 78px; top: 14px; width: 4px; height: 34px; border-radius: 3px; background: #3a332c; transform: rotate(28deg); transform-origin: bottom center; }
 .fuse::after { content: ""; position: absolute; top: -7px; left: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.35), 0 0 16px #ff8a00; animation: spark 0.28s ease-in-out infinite; }
@@ -343,10 +345,10 @@ tbody tr:hover { background: #fafbfe; }
 .ray.r4 { background: #ffb703; animation: ray-out 0.7s ease-out 0.9s forwards; --spin: 180deg; }
 .ray.r5 { background: #1877f2; animation: ray-out 0.7s ease-out 0.84s forwards; --spin: 240deg; }
 .ray.r6 { background: #2abba7; animation: ray-out 0.7s ease-out 0.88s forwards; --spin: 300deg; }
-.welcome-pop { margin: 0; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 0.95; letter-spacing: -0.04em; color: #1877f2; text-align: center; animation: welcome-burst 0.62s cubic-bezier(.16,1.4,.4,1) 1.05s both; }
-.fly-ask { margin: 0; font-size: clamp(1.7rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: 0.12em; color: #050505; animation: fly-ask 0.48s cubic-bezier(.12,.85,.2,1) 1.75s both; }
-.choice-stage { position: relative; width: 100%; }
-.talk-choices.boxes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 44px; position: relative; overflow: visible; animation: none; }
+.welcome-pop { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 0.95; letter-spacing: -0.04em; color: #1877f2; text-align: center; animation: welcome-burst 0.62s cubic-bezier(.16,1.4,.4,1) 1.05s both; }
+.fly-ask { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.8rem); font-weight: 800; letter-spacing: 0.12em; color: #050505; animation: fly-ask 0.48s cubic-bezier(.12,.85,.2,1) 1.75s both; }
+.choice-stage { position: relative; width: 100%; min-height: 0; height: 100%; display: flex; }
+.talk-choices.boxes { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 6px 28px; position: relative; overflow: visible; animation: none; }
 .talk-choices.boxes .talk-quiet { grid-column: 1 / -1; justify-self: center; animation: talk-in 0.4s ease 2.95s both; }
 .choice-card.seeker { animation: card-left 0.62s cubic-bezier(.16,1.25,.32,1) 2.35s both; }
 .choice-card.hirer { animation: card-right 0.62s cubic-bezier(.16,1.25,.32,1) 2.62s both; }
@@ -373,16 +375,17 @@ tbody tr:hover { background: #fafbfe; }
 .talk-line.d3 { animation-delay: 0.9s; }
 .talk-choices { display: flex; flex-wrap: wrap; gap: 10px; animation: talk-in 0.45s ease both; }
 .talk-choices.d4 { animation-delay: 1.35s; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
-.talk-choices .choice-card { display: grid; gap: 8px; padding: 10px; border-radius: 18px; text-align: left; align-content: start; overflow: visible; position: relative; }
+.talk-choices .choice-card { display: grid; gap: 8px; padding: 8px; border-radius: 18px; text-align: left; align-content: stretch; overflow: visible; position: relative; }
+.talk-choices.boxes .choice-card { height: 100%; min-height: 0; }
 .talk-choices .choice-card > span { font-size: 1rem; line-height: 1.3; }
 .talk-choices.d4 .talk-quiet { grid-column: 1 / -1; justify-self: center; }
-.diorama { height: 340px; border-radius: 14px; overflow: visible; position: relative; }
-.handshake { position: absolute; left: 0; right: 0; top: 8px; height: 348px; pointer-events: none; z-index: 4; }
-.arrive, .shake-pair { position: absolute; bottom: 0; width: auto; }
+.diorama { height: 100%; min-height: 0; border-radius: 14px; overflow: visible; position: relative; }
+.handshake { position: absolute; left: 0; right: 0; top: 8px; bottom: 34px; height: auto; pointer-events: none; z-index: 4; overflow: hidden; }
+.arrive, .shake-pair { position: absolute; bottom: 0; width: auto; max-height: 100%; object-fit: contain; }
 .arrive { opacity: 0; z-index: 3; }
-.arrive.candidate { left: 16%; height: 300px; animation: candidate-enters 10.5s ease forwards; }
-.arrive.manager { right: 14%; height: 236px; bottom: 10px; animation: manager-enters 10.5s ease forwards; }
-.shake-pair { left: 50%; height: 336px; opacity: 0; z-index: 5; transform: translateX(-50%); animation: handshake-enters 10.5s ease forwards, clasp-pair 0.9s ease-in-out 9s infinite; }
+.arrive.candidate { left: 16%; height: 92%; animation: candidate-enters 10.5s ease forwards; }
+.arrive.manager { right: 12%; height: 78%; bottom: 0; animation: manager-enters 10.5s ease forwards; }
+.shake-pair { left: 50%; width: auto; height: auto; max-width: 54%; max-height: 100%; opacity: 0; z-index: 5; transform: translateX(-50%); animation: handshake-enters 10.5s ease forwards, clasp-pair 0.9s ease-in-out 9s infinite; }
 .solo-figure { display: none; }
 @keyframes candidate-enters { 0%, 40% { opacity: 0; transform: translateY(28px); } 50%, 72% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateX(24px); } }
 @keyframes manager-enters { 0%, 56% { opacity: 0; transform: translateY(28px); } 66%, 72% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateX(-24px); } }
@@ -590,6 +593,9 @@ tbody tr:hover { background: #fafbfe; }
 }
 
 @media (max-width: 980px) {
+  .landing.talk { height: auto; max-height: none; min-height: 100vh; overflow: auto; }
+  .open-show { height: auto; grid-template-rows: auto; }
+  .choice-stage, .talk-choices.boxes { height: auto; }
   .hero, .split, .steps, .trio, .two, .top3, .grid-2, .job-card, .proof { grid-template-columns: 1fr; }
   .land-main { grid-template-columns: minmax(0, 1fr); text-align: center; padding-top: 28px; }
   .talk-stage { padding-top: 28px; }
@@ -598,7 +604,7 @@ tbody tr:hover { background: #fafbfe; }
   .choice-stage { display: flex; flex-direction: column; }
   .handshake { position: relative; top: 0; height: 230px; order: -1; width: 100%; }
   .arrive { display: none; }
-  .shake-pair { height: 220px; opacity: 1; animation: clasp-pair 0.9s ease-in-out infinite; }
+  .shake-pair { height: 220px; max-width: none; width: auto; opacity: 1; animation: clasp-pair 0.9s ease-in-out infinite; }
   .solo-figure { display: none; }
   .diorama { height: 72px; }
   .magic-copy { display: none; }
