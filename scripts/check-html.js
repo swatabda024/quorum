@@ -66,7 +66,7 @@ async function main() {
   try { fs.rmSync(profile, { recursive: true, force: true }); } catch (error) { /* Chrome may still be releasing the profile. */ }
   fs.mkdirSync(shots, { recursive: true });
   const chrome = spawn(chromePath, [
-    '--headless=new', '--disable-gpu', '--remote-debugging-port=9224',
+    '--headless=new', '--disable-gpu', '--disable-cache', '--disk-cache-size=1', '--remote-debugging-port=9224',
     `--user-data-dir=${profile}`, '--allow-file-access-from-files', 'about:blank'
   ], { stdio: 'ignore' });
   try {
@@ -149,7 +149,7 @@ async function main() {
     await waitFor(send, sessionId, "document.querySelector('.top3 [data-rank=\"1\"]') ? 'top' : ''");
     const order = await waitFor(send, sessionId, "JSON.stringify([...document.querySelectorAll('.top3 [data-rank]')].map((el) => el.getAttribute('data-username')))");
     assert(order === '["arjun.mehta","neha.kulkarni","rohan.desai"]', `top 3 ${order}`);
-    const manager = await waitFor(send, sessionId, "document.body.innerText.includes('Preliminary') ? document.body.innerText : ''");
+    const manager = await waitFor(send, sessionId, "document.body.innerText.toLowerCase().includes('preliminary') ? document.body.innerText : ''");
     assert(manager.includes('All applicants'), 'applicant list missing');
     const fatima = await waitFor(send, sessionId, "document.querySelector('.top3 [data-username=\"fatima.qureshi\"]') ? 'yes' : 'no'");
     assert(fatima === 'no', 'fatima is in the top 3');

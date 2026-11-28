@@ -181,7 +181,10 @@ function JdView({ job }) {
 function Stepper({ steps, current }) {
   return html`<ol className="stepper">${steps.map((label, index) => html`<li key=${label} className=${index + 1 === current ? 'current' : index + 1 < current ? 'done' : ''}><span>${index + 1}</span>${label}</li>`)}</ol>`;
 }
-function Shell({ api, active, children }) {
+function Drawer({ title, children }) {
+  return html`<details className="drawer"><summary>${title}</summary><div className="drawer-body">${children}</div></details>`;
+}
+function Shell({ api, active, children, wide }) {
   const [open, setOpen] = useState(false);
   const items = api.user.role === 'candidate'
     ? [['candidate-home', 'Home', '🏠'], ['candidate-jobs', 'Jobs', '💼'], ['candidate-profile', 'Profile', '👤']]
@@ -217,10 +220,10 @@ function Shell({ api, active, children }) {
   <aside className="sidebar" aria-hidden="true">
       <nav className="side-nav">${items.map(([name, label]) => html`<button key=${name} type="button" className=${active === name ? 'active' : ''} onClick=${() => { setOpen(false); api.go(name); }}>${label}</button>`)}</nav>
     </aside>
-    <div className="fb-body">
+    <div className=${`fb-body ${wide ? 'wide' : ''}`}>
       ${shortcuts}
       <main id="content" className="fb-feed"><div className="content">${children}</div></main>
-      <${RailWidgets} api=${api} />
+      ${wide ? null : html`<${RailWidgets} api=${api} />`}
     </div>
   </div>`;
 }
@@ -989,49 +992,50 @@ function ManagerJob({ api }) {
     const bs = b.evaluation ? b.evaluation.finalScore : -1;
     return bs - as;
   });
-  const rest = filtered.filter((item) => !top.some((row) => row.id === item.id) || filters.q || filters.status || filters.evaluation);
-  return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-job">
-    <${PageHead} eyebrow=${company ? company.name : ''} title=${job.title}><${StatusBadge} status=${job.status} /><//>
-    <${JobFacts} job=${job} company=${company ? company.name : ''} />
-    <p className="fine">${people.length} application${people.length === 1 ? '' : 's'} · posted ${formatWhen(job.createdAt)}. Unevaluated applications stay out of the rank.</p>
-    <h2 style=${{ margin: '1rem 0 0.4rem' }}>Top 3 ranked candidates</h2>
+  const extrasOn = filters.q || filters.status || filters.evaluation || filters.rank || filters.exp || filters.industry || filters.department;
+  const rest = filtered.filter((item) => extrasOn || !top.some((row) => row.id === item.id));
+  return html`<${Shell} api=${api} active="manager-home" wide=${true}><div data-screen="manager-job">
+    <${PageHead} eyebrow=${company ? company.name : ''} title=${job.title} lede=${`${people.length} applications · ranks are Preliminary. Unevaluated applications stay out of the rank.`}><${StatusBadge} status=${job.status} /><//>
+    <${Drawer} title="Role details"><${JobFacts} job=${job} company=${company ? company.name : ''} /><p className="fine">Posted ${formatWhen(job.createdAt)}. Unevaluated applications stay out of the rank.</p><//>
+    <h2 style=${{ margin: '0.4rem 0 0.4rem' }}>Top 3 ranked candidates</h2>
     ${top.length ? html`<div className="top3">${top.map((item) => {
       const row = decorate(api.db, item);
       return html`<article className=${`panel person-card r${row.rank}`} key=${row.id} data-rank=${String(row.rank)} data-username=${row.candidate.username} data-score=${String(row.evaluation.finalScore)}>
         <div className="row"><${RankMark} rank=${row.rank} total=${row.totalEvaluated} /><${StatusBadge} status=${row.status} /></div>
         <h3>${row.candidate.name}</h3>
-        <p className="fine">${row.candidate.designation} · ${row.candidate.experienceYears} years · ${row.candidate.industry}</p>
-        <p className="fine">${(row.candidate.skills || []).slice(0, 4).join(', ')}</p>
-        <p className="num">Solution ${row.evaluation.solutionScore}/100 · CV ${row.evaluation.cvScore}/100 · Final ${row.evaluation.finalScore}</p>
-        <p className="fine">${formatWhen(row.submittedAt)}</p>
-        <div className="row"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'cv' })}>View CV</button><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'recommended' })}>View solution</button><button className="btn" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'overview' })}>View full application</button></div>
+        <p className="scoreline num">${row.evaluation.finalScore}<small>/100</small></p>
+        <button className="btn" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'overview' })}>Open</button>
+        <${Drawer} title="More">
+          <p className="fine">${row.candidate.designation} · ${row.candidate.experienceYears} years · ${row.candidate.industry}</p>
+          <p className="fine">${(row.candidate.skills || []).slice(0, 4).join(', ')}</p>
+          <p className="num">Solution ${row.evaluation.solutionScore} · CV ${row.evaluation.cvScore}</p>
+          <p className="fine">${formatWhen(row.submittedAt)}</p>
+          <div className="row"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'cv' })}>View CV</button><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'recommended' })}>View solution</button></div>
+        <//>
       </article>`;
     })}</div>` : html`<p className="banner amber">No evaluated applications yet.</p>`}
     <h2>All applicants</h2>
-    <div className="filters">
-      <input placeholder="Candidate name" value=${filters.q} onInput=${(event) => setFilters({ ...filters, q: event.target.value })} />
-      <input placeholder="Rank" value=${filters.rank} onInput=${(event) => setFilters({ ...filters, rank: event.target.value })} />
-      <select value=${filters.exp} onChange=${(event) => setFilters({ ...filters, exp: event.target.value })}><option value="">Experience</option><option value="0-5">0–5</option><option value="6-9">6–9</option><option value="10+">10+</option></select>
-      <select value=${filters.industry} onChange=${(event) => setFilters({ ...filters, industry: event.target.value })}><option value="">Industry</option>${CATALOG.industries.map((item) => html`<option key=${item}>${item}</option>`)}</select>
-      <select value=${filters.department} onChange=${(event) => setFilters({ ...filters, department: event.target.value })}><option value="">Department</option>${CATALOG.departments.map((item) => html`<option key=${item}>${item}</option>`)}</select>
-      <select value=${filters.status} onChange=${(event) => setFilters({ ...filters, status: event.target.value })}><option value="">Hiring status</option>${['submitted', 'in_progress', 'viewed', 'shortlisted', 'selected', 'rejected'].map((item) => html`<option key=${item} value=${item}>${STATUS_LABEL[item]}</option>`)}</select>
-      <select value=${filters.evaluation} onChange=${(event) => setFilters({ ...filters, evaluation: event.target.value })}><option value="">Evaluation</option><option value="done">Evaluated</option><option value="pending">Evaluation pending</option></select>
-      <select value=${sort} onChange=${(event) => setSort(event.target.value)}><option value="score">Highest score</option><option value="date">Newest</option><option value="name">Name</option></select>
+    <div className="compact-filters">
+      <input placeholder="Search name" value=${filters.q} onInput=${(event) => setFilters({ ...filters, q: event.target.value })} />
+      <select value=${filters.status} onChange=${(event) => setFilters({ ...filters, status: event.target.value })}><option value="">Status</option>${['submitted', 'in_progress', 'viewed', 'shortlisted', 'selected', 'rejected'].map((item) => html`<option key=${item} value=${item}>${STATUS_LABEL[item]}</option>`)}</select>
     </div>
-    <div className="table-wrap"><table className="grid-table"><thead><tr><th>Rank</th><th>Candidate</th><th>Experience</th><th>Industry</th><th>Department</th><th>Applied</th><th>Solution</th><th>CV</th><th>Final</th><th>Evaluation</th><th>Hiring status</th><th></th></tr></thead><tbody>
-      ${(filters.q || filters.status || filters.evaluation || filters.rank ? filtered : rest).map((row) => html`<tr key=${row.id}>
+    <${Drawer} title="More filters">
+      <div className="filters">
+        <input placeholder="Rank" value=${filters.rank} onInput=${(event) => setFilters({ ...filters, rank: event.target.value })} />
+        <select value=${filters.exp} onChange=${(event) => setFilters({ ...filters, exp: event.target.value })}><option value="">Experience</option><option value="0-5">0–5</option><option value="6-9">6–9</option><option value="10+">10+</option></select>
+        <select value=${filters.industry} onChange=${(event) => setFilters({ ...filters, industry: event.target.value })}><option value="">Industry</option>${CATALOG.industries.map((item) => html`<option key=${item}>${item}</option>`)}</select>
+        <select value=${filters.department} onChange=${(event) => setFilters({ ...filters, department: event.target.value })}><option value="">Department</option>${CATALOG.departments.map((item) => html`<option key=${item}>${item}</option>`)}</select>
+        <select value=${filters.evaluation} onChange=${(event) => setFilters({ ...filters, evaluation: event.target.value })}><option value="">Evaluation</option><option value="done">Evaluated</option><option value="pending">Evaluation pending</option></select>
+        <select value=${sort} onChange=${(event) => setSort(event.target.value)}><option value="score">Highest score</option><option value="date">Newest</option><option value="name">Name</option></select>
+      </div>
+    <//>
+    <div className="table-wrap"><table className="grid-table"><thead><tr><th>Rank</th><th>Candidate</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>
+      ${rest.map((row) => html`<tr key=${row.id}>
         <td data-label="Rank">${row.rank ? row.rank : '—'}</td>
         <td data-label="Candidate">${row.candidate.name}</td>
-        <td data-label="Experience">${row.candidate.experienceYears || '—'}</td>
-        <td data-label="Industry">${row.candidate.industry || '—'}</td>
-        <td data-label="Department">${row.candidate.department || '—'}</td>
-        <td data-label="Applied">${formatWhen(row.submittedAt)}</td>
-        <td data-label="Solution">${row.evaluation ? row.evaluation.solutionScore : 'Evaluation Pending'}</td>
-        <td data-label="CV">${row.evaluation ? row.evaluation.cvScore : 'Evaluation Pending'}</td>
-        <td data-label="Final">${row.evaluation ? row.evaluation.finalScore : 'Evaluation Pending'}</td>
-        <td data-label="Evaluation">${row.evaluation ? 'Preliminary' : 'Evaluation Pending'}</td>
-        <td data-label="Hiring status"><${StatusBadge} status=${row.status} /></td>
-        <td data-label="Action"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id })}>View application</button></td>
+        <td data-label="Score" className="num">${row.evaluation ? row.evaluation.finalScore : '—'}</td>
+        <td data-label="Status"><${StatusBadge} status=${row.status} /></td>
+        <td data-label="Action"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id })}>Open</button></td>
       </tr>`)}
     </tbody></table></div>
   </div><//>`;

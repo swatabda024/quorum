@@ -315,6 +315,23 @@ tbody tr:hover { background: #fafbfe; }
 .problem.long p { font-size: 0.95rem; font-weight: 600; }
 .challenge.post { padding-top: 0; overflow: hidden; }
 .fb-body { max-width: 1440px; }
+.fb-body.wide { grid-template-columns: 280px minmax(0, 1fr); }
+.drawer { background: white; border-radius: var(--radius); box-shadow: var(--shadow-soft); padding: 0 0.9rem; margin: 0.35rem 0 0.7rem; }
+.person-card .drawer { box-shadow: none; border: 1px solid var(--line); margin: 0.4rem 0 0; padding: 0 0.7rem; }
+.drawer > summary {
+  cursor: pointer; font-weight: 600; padding: 0.65rem 0; list-style: none;
+  display: flex; justify-content: space-between; align-items: center; color: var(--ink);
+}
+.drawer > summary::-webkit-details-marker { display: none; }
+.drawer > summary::after { content: "▾"; color: var(--muted); font-weight: 400; }
+.drawer[open] > summary::after { content: "▴"; }
+.drawer-body { padding: 0 0 0.8rem; display: grid; gap: 0.45rem; }
+.compact-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.35rem 0 0.2rem; }
+.compact-filters input { flex: 1; min-width: 180px; min-height: 42px; border: 1px solid #d9deea; border-radius: 10px; padding: 0.55rem 0.75rem; background: white; }
+.compact-filters select { min-width: 140px; min-height: 42px; border: 1px solid #d9deea; border-radius: 10px; padding: 0.45rem 0.6rem; background: white; }
+.scoreline { font-size: 1.45rem; font-weight: 700; margin: 0.1rem 0 0.45rem; }
+.scoreline small { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-left: 0.15rem; }
+.person-card .btn { width: 100%; }
 .fb-header {
   position: sticky; top: 0; z-index: 30; background: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -441,7 +458,7 @@ tbody tr:hover { background: #fafbfe; }
   .navtab { width: 56px; }
   .tb-right .rolepill { display: none; }
   .fb-header .nav-links, .fb-top-actions { margin-left: 0; flex-wrap: wrap; }
-  .fb-body { grid-template-columns: 1fr; }
+  .fb-body, .fb-body.wide { grid-template-columns: 1fr; }
   .fb-rail { display: none; }
   .fb-top-actions .menu { display: inline-flex; }
   .shell.nav-open .fb-rail.left { display: grid; position: fixed; left: 0; top: 3.5rem; bottom: 0; width: min(300px, 88vw); background: white; z-index: 45; padding: 0.75rem; overflow: auto; box-shadow: var(--shadow); }
