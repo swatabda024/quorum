@@ -1,0 +1,8 @@
+{
+  "name": "talent-desk",
+  "private": true,
+  "description": "Local talent acquisition workspace. No install step.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

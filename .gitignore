@@ -1,0 +1,7 @@
+data/db.json
+data/db.json.tmp
+data/uploads/*
+!data/uploads/.gitkeep
+.chrome-profile/
+.verify-shots/
+.verify-data/
