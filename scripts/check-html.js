@@ -145,6 +145,12 @@ async function main() {
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
+    await click(send, sessionId, "document.querySelector('a.brand').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-screen=landing]') && location.hash === '#/landing' ? 'logo' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=employer]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
+    await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
     await click(send, sessionId, "document.querySelector('[data-job=job-lending]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('.top3 [data-rank=\"1\"]') ? 'top' : ''");
     const order = await waitFor(send, sessionId, "JSON.stringify([...document.querySelectorAll('.top3 [data-rank]')].map((el) => el.getAttribute('data-username')))");

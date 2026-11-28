@@ -153,9 +153,8 @@ function initials(name) {
 function Avatar({ name, size = '' }) {
   return html`<span className=${`avatar ${size}`} aria-hidden="true">${initials(name)}</span>`;
 }
-function Logo({ href, onClick }) {
-  if (href) return html`<a className="brand" href=${href} onClick=${onClick}><span className="mark">q</span>Quorum</a>`;
-  return html`<button className="brand" type="button" onClick=${onClick}><span className="mark">q</span>Quorum</button>`;
+function Logo({ href }) {
+  return html`<a className="brand" href=${href || '#/landing'}><span className="mark">q</span>Quorum</a>`;
 }
 function RailWidgets({ api }) {
   if (api.user.role === 'candidate') {
@@ -248,7 +247,7 @@ function Shell({ api, active, children, wide }) {
     <a className="skip" href="#content" onClick=${(event) => { event.preventDefault(); const node = document.getElementById('content'); if (node) node.scrollIntoView(); }}>Skip to content</a>
     <header className="fb-topbar topbar">
       <div className="tb-left">
-        <${Logo} href="#/landing" onClick=${(event) => { event.preventDefault(); api.go('landing'); }} />
+        <${Logo} href="#/landing" />
         <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
       <nav className="navtabs" aria-label="Primary">
@@ -465,7 +464,7 @@ function Login({ api, role }) {
     api.go(homeFor(user), { userId: user.id });
   }
   return html`<div className="auth-screen fb-auth" data-screen="login"><form className="panel auth-card" onSubmit=${onSubmit}>
-    <${Logo} href="#/landing" onClick=${(event) => { event.preventDefault(); api.go('landing'); }} />
+    <${Logo} href="#/landing" />
     <p className="eyebrow">${role || 'candidate'}</p>
     <h1>${title}</h1>
     ${error ? html`<p className="banner bad">${error}</p>` : null}
@@ -1297,14 +1296,14 @@ function App() {
       setUserId('');
       setToast(null);
       setRoute({ name: 'landing', id: '', role: '', tab: '' });
-      if (location.hash !== '#/landing') history.replaceState(null, '', '#/landing');
+      if (location.hash !== '#/landing') location.hash = '#/landing';
       return;
     }
     if (extra.userId) setUserId(extra.userId);
     const next = { name, id: extra.id || '', role: extra.role || '', tab: extra.tab || '' };
     setRoute(next);
     const hash = hrefFor(name, extra);
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    if (location.hash !== hash) location.hash = hash;
     window.scrollTo(0, 0);
   }
   function notify(text, tone = 'good') { setToast({ text, tone, id: Date.now() }); }
