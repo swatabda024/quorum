@@ -443,7 +443,9 @@ function GuideCursor() {
 }
 function CategoryScene({ kind }) {
   const manager = kind === 'manager';
+  const words = manager ? ['Hiring', 'manager', 'looking out', 'for candidates'] : ['Candidate', 'seeking', 'job'];
   return html`<div className=${`diorama ${manager ? 'hire' : 'seek'}`} aria-hidden="true">
+    <p className="magic-copy">${words.map((word, index) => html`<span key=${word} style=${{ '--n': index }}>${word}</span>`)}</p>
     <img className="solo-figure" src=${manager ? 'public/figures/hiring-manager.png' : 'public/figures/candidate.png'} alt="" />
   </div>`;
 }

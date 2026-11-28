@@ -380,6 +380,19 @@ tbody tr:hover { background: #fafbfe; }
 .shake-pair { position: absolute; left: 50%; bottom: 0; height: 336px; width: auto; transform: translateX(-50%); animation: clasp-pair 0.9s ease-in-out infinite; }
 .solo-figure { display: none; }
 @keyframes clasp-pair { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-7px); } }
+.magic-copy { position: absolute; z-index: 1; margin: 0; display: flex; flex-direction: column; justify-content: space-evenly; pointer-events: none; }
+.diorama.seek .magic-copy { left: 16px; width: 42%; top: 14px; bottom: 14px; }
+.diorama.hire .magic-copy { right: 20px; width: 36%; top: 86px; bottom: 16px; text-align: left; align-items: flex-start; }
+.magic-copy span { font-weight: 800; line-height: 0.92; letter-spacing: -0.03em; font-size: clamp(1.55rem, 2.2vw, 2rem); background: linear-gradient(105deg, #0b5ed7 0%, #5426c9 42%, #0c7f78 68%, #0b5ed7 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: magic-shimmer 4.2s linear infinite, magic-float 2.8s ease-in-out infinite; animation-delay: calc(var(--n) * 0.22s), calc(var(--n) * 0.28s); filter: drop-shadow(0 2px 0 rgba(11, 60, 140, 0.25)); }
+.diorama.hire .magic-copy span { font-size: clamp(1.15rem, 1.55vw, 1.4rem); }
+.magic-copy::before, .magic-copy::after { content: "✦"; position: absolute; color: #6a3df0; font-size: 0.85rem; animation: twinkle 1.8s ease-in-out infinite; }
+.diorama.seek .magic-copy::before { left: 0; top: 8px; }
+.diorama.seek .magic-copy::after { right: 6px; bottom: 18px; animation-delay: 0.7s; }
+.diorama.hire .magic-copy::before { left: -2px; top: 4px; color: #1877f2; }
+.diorama.hire .magic-copy::after { left: 10px; bottom: 4px; animation-delay: 0.9s; }
+@keyframes magic-shimmer { to { background-position: 220% 50%; } }
+@keyframes magic-float { 50% { transform: translateY(-6px); } }
+@keyframes twinkle { 50% { opacity: 0.2; transform: scale(0.7); } }
 .diorama.seek { background: linear-gradient(160deg, #cfe4ff, #f7fbff 58%, #d7f6ee); }
 .diorama.hire { background: linear-gradient(160deg, #e4dcff, #f8f6ff 52%, #d9e6ff); }
 .diorama-spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: diorama-yaw 7.5s ease-in-out infinite; }
@@ -580,6 +593,7 @@ tbody tr:hover { background: #fafbfe; }
   .shake-pair { height: 220px; }
   .solo-figure { display: none; }
   .diorama { height: 72px; }
+  .magic-copy { display: none; }
   .talk-choices button { width: 100%; }
   .weights { justify-content: center; }
   .land-sub, .tagline { margin-inline: auto; }
@@ -616,7 +630,7 @@ tbody tr:hover { background: #fafbfe; }
   .table-wrap { background: transparent; border: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager, .shake-pair { animation: none; }
+  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager, .shake-pair, .magic-copy span, .magic-copy::before, .magic-copy::after { animation: none; }
   .burst { display: none; }
   .cursor-trail { display: none; }
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
