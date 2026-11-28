@@ -68,7 +68,7 @@ async function main() {
     const startedWait = Date.now();
     let ready = '';
     while (!ready && Date.now() - startedWait < 10000) {
-      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Candidate seeking job') && document.body.innerText.includes('Hiring manager looking out for candidates') ? 'yes' : ''", returnByValue: true }, sessionId);
+      const result = await send('Runtime.evaluate', { expression: "document.querySelector('[data-cta=candidate]') && document.querySelector('[data-cta=employer]') ? 'yes' : ''", returnByValue: true }, sessionId);
       ready = result.result && result.result.value;
       if (!ready) await sleep(150);
     }

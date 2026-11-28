@@ -345,6 +345,7 @@ tbody tr:hover { background: #fafbfe; }
 .ray.r6 { background: #2abba7; animation: ray-out 0.7s ease-out 0.88s forwards; --spin: 300deg; }
 .welcome-pop { margin: 0; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 0.95; letter-spacing: -0.04em; color: #1877f2; text-align: center; animation: welcome-burst 0.62s cubic-bezier(.16,1.4,.4,1) 1.05s both; }
 .fly-ask { margin: 0; font-size: clamp(1.7rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: 0.12em; color: #050505; animation: fly-ask 0.48s cubic-bezier(.12,.85,.2,1) 1.75s both; }
+.choice-stage { position: relative; width: 100%; }
 .talk-choices.boxes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 44px; position: relative; overflow: visible; animation: none; }
 .talk-choices.boxes .talk-quiet { grid-column: 1 / -1; justify-self: center; animation: talk-in 0.4s ease 2.95s both; }
 .choice-card.seeker { animation: card-left 0.62s cubic-bezier(.16,1.25,.32,1) 2.35s both; }
@@ -596,7 +597,8 @@ tbody tr:hover { background: #fafbfe; }
   .talk-stage { padding-top: 28px; }
   .talk-choices { flex-direction: column; }
   .talk-choices.d4, .talk-choices.boxes { grid-template-columns: 1fr; }
-  .handshake { position: relative; top: 0; height: 230px; grid-column: 1 / -1; order: -1; }
+  .choice-stage { display: flex; flex-direction: column; }
+  .handshake { position: relative; top: 0; height: 230px; order: -1; width: 100%; }
   .arrive { display: none; }
   .shake-pair { height: 220px; opacity: 1; animation: clasp-pair 0.9s ease-in-out infinite; }
   .solo-figure { display: none; }

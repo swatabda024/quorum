@@ -493,15 +493,17 @@ function Landing({ api }) {
       </div>`}
       <h1 className="welcome-pop">Welcome to Quorum</h1>
       ${role ? null : html`<p className="fly-ask">ARE YOU A:</p>
-      <div className="talk-choices boxes">
-        <button type="button" className="choice-card seeker" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
-        <button type="button" className="choice-card hirer" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
+      <div className="choice-stage">
+        <div className="talk-choices boxes">
+          <button type="button" className="choice-card seeker" data-cta="candidate" data-role="candidate" aria-label="Candidate seeking job" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /></button>
+          <button type="button" className="choice-card hirer" data-cta="employer" data-role="manager" aria-label="Hiring manager looking out for candidates" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /></button>
+          <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
+        </div>
         <div className="handshake" aria-hidden="true">
           <img className="arrive candidate" src="public/figures/candidate.png" alt="" />
           <img className="arrive manager" src="public/figures/hiring-manager.png" alt="" />
           <img className="shake-pair" src="public/figures/handshake.png" alt="" />
         </div>
-        <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
       ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>
         <article className="talk-bubble from-q ${mode === 'signin' ? '' : 'talk-latest'}">
