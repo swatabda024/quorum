@@ -377,8 +377,15 @@ tbody tr:hover { background: #fafbfe; }
 .talk-choices.d4 .talk-quiet { grid-column: 1 / -1; justify-self: center; }
 .diorama { height: 340px; border-radius: 14px; overflow: visible; position: relative; }
 .handshake { position: absolute; left: 0; right: 0; top: 8px; height: 348px; pointer-events: none; z-index: 4; }
-.shake-pair { position: absolute; left: 50%; bottom: 0; height: 336px; width: auto; transform: translateX(-50%); animation: clasp-pair 0.9s ease-in-out infinite; }
+.arrive, .shake-pair { position: absolute; bottom: 0; width: auto; }
+.arrive { opacity: 0; z-index: 3; }
+.arrive.candidate { left: 16%; height: 300px; animation: candidate-enters 10.5s ease forwards; }
+.arrive.manager { right: 14%; height: 236px; bottom: 10px; animation: manager-enters 10.5s ease forwards; }
+.shake-pair { left: 50%; height: 336px; opacity: 0; z-index: 5; transform: translateX(-50%); animation: handshake-enters 10.5s ease forwards, clasp-pair 0.9s ease-in-out 9s infinite; }
 .solo-figure { display: none; }
+@keyframes candidate-enters { 0%, 40% { opacity: 0; transform: translateY(28px); } 50%, 72% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateX(24px); } }
+@keyframes manager-enters { 0%, 56% { opacity: 0; transform: translateY(28px); } 66%, 72% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateX(-24px); } }
+@keyframes handshake-enters { 0%, 76% { opacity: 0; } 88%, 100% { opacity: 1; } }
 @keyframes clasp-pair { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-7px); } }
 .magic-copy { position: absolute; z-index: 1; margin: 0; display: flex; flex-direction: column; justify-content: space-evenly; pointer-events: none; }
 .diorama.seek .magic-copy { left: 16px; width: 42%; top: 14px; bottom: 14px; }
@@ -590,7 +597,8 @@ tbody tr:hover { background: #fafbfe; }
   .talk-choices { flex-direction: column; }
   .talk-choices.d4, .talk-choices.boxes { grid-template-columns: 1fr; }
   .handshake { position: relative; top: 0; height: 230px; grid-column: 1 / -1; order: -1; }
-  .shake-pair { height: 220px; }
+  .arrive { display: none; }
+  .shake-pair { height: 220px; opacity: 1; animation: clasp-pair 0.9s ease-in-out infinite; }
   .solo-figure { display: none; }
   .diorama { height: 72px; }
   .magic-copy { display: none; }
@@ -630,7 +638,9 @@ tbody tr:hover { background: #fafbfe; }
   .table-wrap { background: transparent; border: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager, .shake-pair, .magic-copy span, .magic-copy::before, .magic-copy::after { animation: none; }
+  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager, .shake-pair, .magic-copy span, .magic-copy::before, .magic-copy::after, .arrive.candidate, .arrive.manager { animation: none; }
+  .arrive { display: none; }
+  .shake-pair { opacity: 1; transform: translateX(-50%); }
   .burst { display: none; }
   .cursor-trail { display: none; }
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
