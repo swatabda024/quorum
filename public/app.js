@@ -328,72 +328,32 @@ function Showcase({ api }) {
   </div>`;
 }
 function Landing({ api }) {
-  return html`<div className="fb-public" data-screen="landing">
+  return html`<div className="fb-public landing-gate" data-screen="landing">
     <a className="skip" href="#content">Skip to content</a>
-    <header className="fb-header">
-    <div className="topnav">
+    <main className="gate-shell" id="content">
       <${Logo} onClick=${() => api.go('landing')} />
-      <nav className="nav-links">
-        <button type="button" className="current" onClick=${() => document.getElementById('employers').scrollIntoView()}>For Employers</button>
-        <button type="button" data-cta="candidate" onClick=${() => api.go('login', { role: 'candidate' })}>For Candidates</button>
-        <button type="button" onClick=${() => document.getElementById('about').scrollIntoView()}>About</button>
-        <button type="button" onClick=${() => api.go('login', { role: 'candidate' })}>Sign in</button>
-        <button className="btn" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>Post a Job</button>
-      </nav>
-    </div>
-    </header>
-    <div className="fb-wrap">
-    <section className="hero" id="content">
-      <div>
-        <h1>Quality Hiring, <span className="grad">Simplified.</span></h1>
-        <p className="subhead">Call the right candidates for interviews with a smarter, niche filter.</p>
-        <p className="lede">Skip endless interview discussions. Hire candidates who can <strong>solve your business problems</strong>—not just those with the most polished CVs.</p>
-        <div className="rank-offer">
-          <span className="trophy" aria-hidden="true">🏆</span>
-          <p><strong>Get your Top 3 candidates ranked using:</strong></p>
-          <ul>
-            <li><b>70% weightage</b> for their solution to your business problem.</li>
-            <li><b>30% weightage</b> for their CV’s match with your Job Description.</li>
-          </ul>
-        </div>
-        <div className="hero-actions">
-          <button className="btn" type="button" onClick=${() => api.go('register-employer')}>Post a Job Free →</button>
-          <button className="btn secondary" type="button" onClick=${() => document.getElementById('about').scrollIntoView()}>Explore Platform</button>
-        </div>
+      <p className="gate-tag">Where Talent Meets Merit</p>
+      <h1>Welcome to Quorum</h1>
+      <p className="lede gate-lede">Choose one path to continue.</p>
+      <div className="role-cards" aria-label="Sign in options">
+        <button className="panel role-card" type="button" data-cta="candidate" onClick=${() => api.go('login', { role: 'candidate' })}>
+          <span className="role-ico" aria-hidden="true">👤</span>
+          <strong>Job seeker</strong>
+          <span className="muted">Browse roles, upload your CV, and submit your solution to the business problem.</span>
+        </button>
+        <button className="panel role-card" type="button" data-cta="employer" onClick=${() => api.go('login', { role: 'manager' })}>
+          <span className="role-ico" aria-hidden="true">💼</span>
+          <strong>Hiring manager</strong>
+          <span className="muted">Post jobs with a problem statement, review ranked candidates, and run hiring.</span>
+        </button>
+        <button className="panel role-card" type="button" data-cta="admin" onClick=${() => api.go('login', { role: 'admin' })}>
+          <span className="role-ico" aria-hidden="true">🛡</span>
+          <strong>Admin</strong>
+          <span className="muted">Approve companies and jobs, and oversee marketplace activity.</span>
+        </button>
       </div>
-      <${Showcase} api=${api} />
-    </section>
-    <section className="proof">
-      <article><span aria-hidden="true">◎</span><div><strong>Merit-based ranking</strong><p>70% solution + 30% CV match</p></div></article>
-      <article><span aria-hidden="true">⚡</span><div><strong>Save time</strong><p>Find the best talent faster</p></div></article>
-      <article><span aria-hidden="true">◈</span><div><strong>Hire with confidence</strong><p>Transparent and fair process</p></div></article>
-    </section>
-    <section className="section" id="about"><h2>How Quorum Works</h2><div className="steps">
-      <article className="panel card"><p className="eyebrow">01</p><h3>Post the problem</h3><p>The employer publishes a job description and a real business problem. One without the other cannot go live.</p></article>
-      <article className="panel card"><p className="eyebrow">02</p><h3>Submit a solution</h3><p>The candidate adds a CV and four written sections: scope, systems, a recommended solution, and the workflow.</p></article>
-      <article className="panel card"><p className="eyebrow">03</p><h3>Read the rank</h3><p>Each job has its own ranking. The score is preliminary. The employer still makes the hiring decision.</p></article>
-    </div></section>
-    <section className="section" id="employers"><h2>Built for both sides</h2><div className="split">
-      <article className="panel card"><p className="eyebrow">For candidates</p><h3>Show how you would solve the work.</h3><p>Search roles or start from your CV. You see your own rank and score for each job. You never see another candidate's identity or score.</p><button className="btn" type="button" onClick=${() => api.go('register-candidate')}>Create a candidate account</button></article>
-      <article className="panel card"><p className="eyebrow">For employers</p><h3>See the top three, then decide.</h3><p>Publish a brief, read the ranked solutions, and set a hiring status separately from the score. Your phone and email stay off the job.</p><button className="btn secondary" type="button" onClick=${() => api.go('register-employer')}>Register your company</button></article>
-    </div></section>
-    <section className="section"><h2>The 70:30 merit-based ranking system</h2>
-      <p className="lede">Final score = problem solution × 70% + CV match × 30%. Both parts are scored from 0 to 100. The weights below are the preliminary rubric used on this computer.</p>
-      <div className="table-wrap" style=${{ marginTop: '0.8rem' }}><table className="weight-table"><thead><tr><th>Parameter</th><th>Weight</th></tr></thead><tbody>
-        ${Object.keys(MERIT_WEIGHTS.solution).map((key) => html`<tr key=${key}><td>${MERIT_LABELS[key]}</td><td className="num">${MERIT_WEIGHTS.solution[key]}%</td></tr>`)}
-        <tr><td>Problem solution total</td><td className="num">70%</td></tr>
-        ${Object.keys(MERIT_WEIGHTS.cv).map((key) => html`<tr key=${key}><td>${MERIT_LABELS[key]}</td><td className="num">${MERIT_WEIGHTS.cv[key]}%</td></tr>`)}
-        <tr><td>CV / JD match total</td><td className="num">30%</td></tr>
-      </tbody></table></div>
-    </section>
-    <section className="section"><h2>Why Quorum is different</h2><div className="trio">
-      <article className="panel card"><h3>A problem, not only a CV.</h3><p>Every published job carries the business situation the team needs solved.</p></article>
-      <article className="panel card"><h3>A rank for each job.</h3><p>Scores are not a global reputation. They belong to one application.</p></article>
-      <article className="panel card"><h3>A person still decides.</h3><p>Shortlist, reject, and select stay with the employer. Rank is not a hiring status.</p></article>
-    </div></section>
-    <section className="section panel"><h2>Open an account</h2><p className="lede">Candidates and employers register separately. Company and job reviews sit with the admin.</p><div className="hero-actions"><button className="btn" type="button" onClick=${() => api.go('register-candidate')}>Join as a candidate</button><button className="btn secondary" type="button" onClick=${() => api.go('register-employer')}>Join as an employer</button></div></section>
-    <footer className="site-footer"><span>Quorum · merit-based hiring. Scores run in this browser.</span><span><button type="button" data-role="admin" onClick=${() => api.go('login', { role: 'admin' })}>Admin sign in</button> · <button type="button" onClick=${api.reset}>Reset demo data</button></span></footer>
-    </div>
+      <p className="fine gate-foot">Demo data runs in this browser. <button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
+    </main>
   </div>`;
 }
 

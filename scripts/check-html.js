@@ -91,9 +91,10 @@ async function main() {
     await send('Runtime.enable', {}, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Page.navigate', { url: fileUrl }, sessionId);
-    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Quality Hiring') && document.body.innerText.includes('Simplified.') ? document.body.innerText : ''");
-    assert(landing.includes('Post a Job') && landing.includes('70% weightage'), 'landing calls to action');
-    assert(landing.includes('Top 3 candidates') && landing.includes('Arjun Mehta'), 'ranked slide');
+    const landing = await waitFor(send, sessionId, "document.body.innerText.includes('Job seeker') && document.body.innerText.includes('Hiring manager') ? document.body.innerText : ''");
+    assert(landing.includes('Admin'), 'landing role options');
+    const roleCount = await waitFor(send, sessionId, "document.querySelectorAll('.role-card').length === 3 ? 'ok' : ''");
+    assert(roleCount === 'ok', 'landing has three role cards');
     await shot(send, sessionId, 'landing.png');
 
     await click(send, sessionId, "document.querySelector('[data-cta=candidate]').click(); true");
@@ -155,8 +156,8 @@ async function main() {
     await shot(send, sessionId, 'manager.png');
 
     await click(send, sessionId, "document.querySelector('[data-go=logout]').click(); true");
-    await waitFor(send, sessionId, "document.querySelector('[data-role=admin]') ? 'home' : ''");
-    await click(send, sessionId, "document.querySelector('[data-role=admin]').click(); true");
+    await waitFor(send, sessionId, "document.querySelector('[data-cta=admin]') ? 'home' : ''");
+    await click(send, sessionId, "document.querySelector('[data-cta=admin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='admin'; document.querySelector('[name=password]').value='admin123'; document.querySelector('form').requestSubmit(); true");
     const admin = await waitFor(send, sessionId, "document.querySelector('[data-screen=admin-home]') ? document.body.innerText : ''");

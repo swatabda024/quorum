@@ -68,18 +68,18 @@ async function main() {
     const startedWait = Date.now();
     let ready = '';
     while (!ready && Date.now() - startedWait < 10000) {
-      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Quality Hiring') && document.body.innerText.includes('Simplified.') ? 'yes' : ''", returnByValue: true }, sessionId);
+      const result = await send('Runtime.evaluate', { expression: "document.body && document.body.innerText.includes('Job seeker') && document.body.innerText.includes('Hiring manager') ? 'yes' : ''", returnByValue: true }, sessionId);
       ready = result.result && result.result.value;
       if (!ready) await sleep(150);
     }
     if (!ready) throw new Error('landing not ready');
-    const hero = await send('Runtime.evaluate', {
-      expression: `JSON.stringify((() => { const hero = document.querySelector('.hero'); const steps = document.querySelector('.steps'); const hr = hero.getBoundingClientRect(); const st = steps.getBoundingClientRect(); return { heroWidth: Math.round(hr.width), stepsWidth: Math.round(st.width), stacked: getComputedStyle(hero).gridTemplateColumns.split(' ').length === 1 }; })())`,
+    const gate = await send('Runtime.evaluate', {
+      expression: `JSON.stringify((() => { const shell = document.querySelector('.gate-shell'); const cards = document.querySelector('.role-cards'); if (!shell || !cards) return null; const shellRect = shell.getBoundingClientRect(); const cardRect = cards.getBoundingClientRect(); return { shellWidth: Math.round(shellRect.width), cardWidth: Math.round(cardRect.width), cards: cards.children.length, stacked: getComputedStyle(cards).gridTemplateColumns.split(' ').length === 1 }; })())`,
       returnByValue: true
     }, sessionId);
-    const metrics = JSON.parse(hero.result.value);
-    if (!metrics.stacked) throw new Error(`hero not stacked ${hero.result.value}`);
-    if (metrics.heroWidth > 420) throw new Error(`hero too wide ${hero.result.value}`);
+    const metrics = JSON.parse(gate.result.value);
+    if (!metrics || metrics.cards !== 3) throw new Error(`landing gate invalid ${gate.result.value}`);
+    if (metrics.shellWidth > 420) throw new Error(`gate too wide ${gate.result.value}`);
     const image = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
     fs.writeFileSync(path.join(shots, 'mobile-landing.png'), Buffer.from(image.data, 'base64'));
     await send('Runtime.evaluate', { expression: "document.querySelector('[data-cta=candidate]').click(); true", returnByValue: true }, sessionId);
