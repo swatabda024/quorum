@@ -1,6 +1,6 @@
-# Talent Desk
+# Quorum
 
-Local hiring workspace. Candidates submit a CV and a BRD. Hiring managers see the top 3 scored people for each opening. One admin sees every record, including hiring manager details that candidates never see.
+A two-sided job portal. Hiring managers post the role and the problem. Candidates answer with a CV and a written solution. Both sides see a ranked fit. It is not a staffing or manpower agency, and it does not pull listings from other job sites.
 
 ## Open the website
 
@@ -8,9 +8,9 @@ Double-click this file, or open it in your browser:
 
 `D:\Swata\Cursor projects\HR\index.html`
 
-That file is the whole site. It does not need a server. Sign-in details are on the login screens and in the table below.
+That file is the site. React runs inside the page from `public/vendor`, so there is no install and no server. Sign-in details are on the login screens and in the table below. Demo records live in this browser. The footer button “Reset demo data” restores the seeded brief.
 
-The same folder also has a small server, if you prefer that:
+The same folder also has a small server, if you prefer that. The server uses the earlier layout, not this page:
 
 ```
 node server.js
@@ -47,6 +47,8 @@ Related wording counts together, for example complaint and grievance redressal. 
 ## Main files
 
 - `index.html` — the page to open
-- `public/desk.js` — sign-in, applications, and scoring for that page
-- `public/styles.css` — the three role layouts
-- `server.js` — the optional local server
+- `public/app.js` — the React portal: sign-in, briefs, and scoring
+- `public/portal.css` — the portal layout
+- `public/seed.js` — the demo brief, people, and submissions
+- `public/vendor/` — React, ReactDOM, and htm, loaded by the page
+- `server.js` — the optional local server (earlier layout)
