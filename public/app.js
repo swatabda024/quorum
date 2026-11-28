@@ -62,7 +62,12 @@ function parseHash() {
   return { name, id: parts[1] || '', role: '', tab: parts[2] || '' };
 }
 function PathLink({ api, name, extra = {}, className, children, onNavigate, title }) {
-  return html`<a href=${hrefFor(name, extra)} className=${className || 'linkish'} title=${title || ''} data-job=${name === 'manager-job' && extra.id ? extra.id : undefined} onClick=${(event) => { event.preventDefault(); if (onNavigate) onNavigate(); api.go(name, extra); }}>${children}</a>`;
+  return html`<a href=${hrefFor(name, extra)} className=${className || 'linkish'} title=${title || ''} data-job=${name === 'manager-job' && extra.id ? extra.id : undefined} onClick=${(event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    if (onNavigate) onNavigate();
+    api.go(name, extra);
+  }}>${children}</a>`;
 }
 function ProblemBrief({ job, onClose }) {
   const problem = (job && job.problem) || {};
@@ -148,7 +153,8 @@ function initials(name) {
 function Avatar({ name, size = '' }) {
   return html`<span className=${`avatar ${size}`} aria-hidden="true">${initials(name)}</span>`;
 }
-function Logo({ onClick }) {
+function Logo({ href, onClick }) {
+  if (href) return html`<a className="brand" href=${href} onClick=${onClick}><span className="mark">q</span>Quorum</a>`;
   return html`<button className="brand" type="button" onClick=${onClick}><span className="mark">q</span>Quorum</button>`;
 }
 function RailWidgets({ api }) {
@@ -218,23 +224,32 @@ function Drawer({ title, children }) {
 }
 function Shell({ api, active, children, wide }) {
   const [open, setOpen] = useState(false);
+  const home = homeFor(api.user);
   const items = api.user.role === 'candidate'
     ? [['candidate-home', 'Home', '🏠'], ['candidate-jobs', 'Jobs', '💼'], ['candidate-profile', 'Profile', '👤']]
     : api.user.role === 'manager'
       ? [['manager-home', 'Home', '🏠'], ['manager-new', 'Create job', '➕']]
       : [['admin-home', 'Overview', '🏠'], ['admin-candidates', 'Candidates', '👤'], ['admin-companies', 'Companies', '🏢'], ['admin-jobs', 'Jobs', '💼'], ['admin-applications', 'Applications', '📝']];
-  const company = api.user.companyId ? companyById(api.db, api.user.companyId) : null;
+  const profileTo = api.user.role === 'candidate' ? 'candidate-profile' : home;
+  function submitSearch(event) {
+    event.preventDefault();
+    const q = clean(event.target.q.value);
+    sessionStorage.setItem('quorum-q', q);
+    if (api.user.role === 'candidate') api.go('candidate-jobs', { q });
+    else if (api.user.role === 'admin') api.go('admin-jobs', { q });
+    else api.go('manager-home', { q });
+  }
   const shortcuts = html`<aside className="fb-rail left">
-    <button type="button" className="fb-shortcut" onClick=${() => api.go(homeFor(api.user))}><span className="ico"><${Avatar} name=${api.user.name} size="sm" /></span><span>${api.user.name}</span></button>
+    <${PathLink} api=${api} name=${home} className="fb-shortcut" onNavigate=${() => setOpen(false)}><span className="ico"><${Avatar} name=${api.user.name} size="sm" /></span><span>${api.user.name}</span><//>
     ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`fb-shortcut ${active === name ? 'active' : ''}`} onNavigate=${() => setOpen(false)}><span className="ico">${icon}</span><span>${label}</span><//>`)}
     <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}><span className="ico">⎋</span><span>Log out</span></button>
   </aside>`;
   return html`<div className=${`shell fb-app ${open ? 'nav-open' : ''}`}>
-    <a className="skip" href="#content">Skip to content</a>
+    <a className="skip" href="#content" onClick=${(event) => { event.preventDefault(); const node = document.getElementById('content'); if (node) node.scrollIntoView(); }}>Skip to content</a>
     <header className="fb-topbar topbar">
       <div className="tb-left">
-        <${Logo} onClick=${() => api.go(homeFor(api.user))} />
-        <div className="fb-search"><input placeholder="Search Quorum" aria-label="Search Quorum" /></div>
+        <${Logo} href=${hrefFor(home)} onClick=${(event) => { event.preventDefault(); api.go(home); }} />
+        <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
       <nav className="navtabs" aria-label="Primary">
         ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${icon}<//>`)}
@@ -242,10 +257,10 @@ function Shell({ api, active, children, wide }) {
       <div className="tb-right">
         <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
         <span className="rolepill">${api.user.role === 'manager' ? 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</span>
-        <button type="button" className="fb-profile" onClick=${() => api.go(api.user.role === 'candidate' ? 'candidate-profile' : homeFor(api.user))}>
+        <${PathLink} api=${api} name=${profileTo} className="fb-profile">
           <${Avatar} name=${api.user.name} />
           <span>${api.user.name.split(' ')[0]}</span>
-        </button>
+        <//>
       </div>
     </header>
     <button className="scrim" type="button" aria-label="Close menu" onClick=${() => setOpen(false)}></button>
@@ -450,7 +465,7 @@ function Login({ api, role }) {
     api.go(homeFor(user), { userId: user.id });
   }
   return html`<div className="auth-screen fb-auth" data-screen="login"><form className="panel auth-card" onSubmit=${onSubmit}>
-    <${Logo} onClick=${() => api.go('landing')} />
+    <${Logo} href="#/landing" onClick=${(event) => { event.preventDefault(); api.go('landing'); }} />
     <p className="eyebrow">${role || 'candidate'}</p>
     <h1>${title}</h1>
     ${error ? html`<p className="banner bad">${error}</p>` : null}
@@ -579,7 +594,7 @@ function CandidateHome({ api }) {
   </div><//>`;
 }
 function CandidateJobs({ api }) {
-  const [applied, setApplied] = useState({ q: '', industry: '', department: '', experience: '', location: '', type: '' });
+  const [applied, setApplied] = useState({ q: sessionStorage.getItem('quorum-q') || '', industry: '', department: '', experience: '', location: '', type: '' });
   const [sort, setSort] = useState('new');
   const jobs = liveJobs(api.db).filter((job) => {
     const blob = `${job.title} ${job.industry} ${job.department} ${job.location}`.toLowerCase();
@@ -875,7 +890,7 @@ function ManagerHome({ api }) {
   const company = companyById(api.db, api.user.companyId);
   const jobs = api.db.jobs.filter((job) => job.managerId === api.user.id);
   const applications = api.db.applications.filter((item) => jobs.some((job) => job.id === item.jobId) && item.status !== 'draft');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => sessionStorage.getItem('quorum-q') || '');
   const [status, setStatus] = useState('');
   const [brief, setBrief] = useState(null);
   const shown = jobs.filter((job) => (!query || job.title.toLowerCase().includes(query.toLowerCase())) && (!status || job.status === status));

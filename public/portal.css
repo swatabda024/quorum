@@ -114,7 +114,8 @@ a.fb-shortcut { text-decoration: none; }
 
 .public { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 3rem; }
 .topnav { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; }
-.brand { display: inline-flex; align-items: center; gap: 0.55rem; background: none; border: 0; padding: 0; font-weight: 700; font-size: 1.65rem; letter-spacing: -0.03em; color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; background: none; border: 0; padding: 0; font-weight: 700; font-size: 1.65rem; letter-spacing: -0.03em; color: var(--accent); text-decoration: none; cursor: pointer; }
+a.brand:hover { opacity: 0.85; }
 .mark { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--accent); color: white; display: grid; place-items: center; font-size: 1.35rem; font-weight: 700; }
 .nav-links { display: flex; gap: 0.35rem; margin-left: auto; flex-wrap: wrap; }
 .nav-links button { background: none; border: 0; padding: 0.45rem 0.7rem; border-radius: 999px; color: var(--ink); }
@@ -176,7 +177,7 @@ a.fb-shortcut { text-decoration: none; }
 }
 .fb-pill:hover { background: #d8dadf; }
 .fb-pill.active { background: var(--accent-soft); color: var(--accent); }
-.fb-profile { display: inline-flex; align-items: center; gap: 0.45rem; border: 0; background: #e4e6eb; border-radius: 999px; padding: 0.2rem 0.55rem 0.2rem 0.2rem; }
+.fb-profile { display: inline-flex; align-items: center; gap: 0.45rem; border: 0; background: #e4e6eb; border-radius: 999px; padding: 0.2rem 0.55rem 0.2rem 0.2rem; text-decoration: none; color: inherit; cursor: pointer; }
 .avatar {
   width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
   background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; font-size: 0.82rem; font-weight: 700;
@@ -313,7 +314,7 @@ tbody tr:hover { background: #fafbfe; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
 .tb-right { justify-content: flex-end; }
 .navtabs { display: flex; height: 56px; align-self: stretch; }
-.navtab { width: 96px; display: grid; place-items: center; color: var(--muted); border: 0; border-bottom: 3px solid transparent; margin-top: 3px; background: transparent; cursor: pointer; font-size: 1.25rem; border-radius: 0; }
+.navtab { width: 96px; display: grid; place-items: center; color: var(--ink); border: 0; border-bottom: 3px solid transparent; margin-top: 3px; background: transparent; cursor: pointer; font-size: 1.25rem; border-radius: 0; }
 .navtab:hover { background: var(--hover, #f2f2f2); border-radius: 8px; margin: 4px 0; height: 48px; border-bottom: 0; }
 .navtab.on { color: var(--accent); border-bottom-color: var(--accent); }
 .navtab.on:hover { background: none; margin: 3px 0 0; height: auto; border-bottom: 3px solid var(--accent); border-radius: 0; }
