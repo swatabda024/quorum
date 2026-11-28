@@ -442,58 +442,9 @@ function GuideCursor() {
   return html`<div className="cursor-trail" ref=${trailRef} aria-hidden="true">${Array.from({ length: TRAIL_DOTS }, (_, index) => html`<span className="trail-dot" key=${index} style=${{ '--i': index }} ref=${(node) => { dotRefs.current[index] = node; }}></span>`)}</div>`;
 }
 function CategoryScene({ kind }) {
-  if (kind === 'manager') {
-    return html`<div className="diorama hire" aria-hidden="true">
-      <div className="toon-slot manager">
-        <svg className="toon manager" viewBox="0 0 230 200">
-          <ellipse cx="136" cy="190" rx="15" ry="6" fill="#2c3138" />
-          <ellipse cx="164" cy="190" rx="15" ry="6" fill="#2c3138" />
-          <path d="M124 138 h22 v48 h-22z M150 138 h22 v48 h-22z" fill="#3e4854" />
-          <path d="M108 84 h80 l8 58 H100z" fill="#5c6774" />
-          <path d="M136 84 l14 18 14 -18" fill="#f7f9fc" />
-          <path d="M145 102 l5 30 -10 0z" fill="#2f6fed" />
-          <path d="M178 102 q20 14 2 34" stroke="#5c6774" strokeWidth="14" fill="none" strokeLinecap="round" />
-          <path d="M116 102 C70 94 36 102 6 106" stroke="#5c6774" strokeWidth="14" fill="none" strokeLinecap="round" />
-          <path d="M22 98 q-18 7 -6 16 q16 3 18 -7z" fill="#efc3a6" />
-          <rect x="140" y="70" width="22" height="16" rx="7" fill="#efc3a6" />
-          <ellipse cx="122" cy="50" rx="6" ry="8" fill="#e8b497" />
-          <ellipse cx="186" cy="50" rx="6" ry="8" fill="#e8b497" />
-          <ellipse cx="154" cy="46" rx="32" ry="34" fill="#f3c7ad" />
-          <path d="M130 34 q12 -10 20 2" stroke="#1b1b1b" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-          <path d="M158 36 q12 -12 20 0" stroke="#1b1b1b" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-          <ellipse cx="140" cy="48" rx="4.5" ry="3.4" fill="#fff" />
-          <ellipse cx="168" cy="48" rx="4.5" ry="3.4" fill="#fff" />
-          <circle cx="141" cy="48" r="2" fill="#241e18" />
-          <circle cx="169" cy="48" r="2" fill="#241e18" />
-          <ellipse cx="154" cy="58" rx="5" ry="4" fill="#e7b394" />
-          <path d="M136 64 q18 12 36 0 q-8 10 -18 10 q-10 0 -18 -10z" fill="#1b1b1b" />
-        </svg>
-      </div>
-    </div>`;
-  }
-  return html`<div className="diorama seek" aria-hidden="true">
-    <div className="toon-slot candidate">
-      <svg className="toon candidate" viewBox="0 0 230 200">
-        <ellipse cx="64" cy="190" rx="16" ry="7" fill="#6b4423" />
-        <ellipse cx="98" cy="190" rx="16" ry="7" fill="#6b4423" />
-        <path d="M52 134 h24 v52 h-24z M80 134 h24 v52 h-24z" fill="#1d4e89" />
-        <path d="M38 80 h82 l10 58 H28z" fill="#d5eefc" />
-        <path d="M70 80 l12 8 -12 36 -12 -36z" fill="#1a7f8f" />
-        <path d="M42 96 q-20 10 -14 30" stroke="#f6c7a8" strokeWidth="10" fill="none" strokeLinecap="round" />
-        <circle cx="28" cy="128" r="7" fill="#f6c7a8" />
-        <path d="M112 100 C160 92 196 102 224 106" stroke="#d5eefc" strokeWidth="13" fill="none" strokeLinecap="round" />
-        <path d="M208 98 q22 7 8 16 q-18 3 -20 -7z" fill="#f6c7a8" />
-        <rect x="66" y="68" width="20" height="16" rx="7" fill="#f6c7a8" />
-        <ellipse cx="54" cy="50" rx="5" ry="7" fill="#f0b592" />
-        <circle cx="78" cy="48" r="28" fill="#f6c7a8" />
-        <path d="M50 50 C48 16 112 12 110 46 C98 24 62 24 52 48z" fill="#c4783a" />
-        <circle cx="68" cy="48" r="3.3" fill="#2b241c" />
-        <circle cx="88" cy="48" r="3.3" fill="#2b241c" />
-        <circle cx="69" cy="47" r="1.1" fill="#fff" />
-        <circle cx="89" cy="47" r="1.1" fill="#fff" />
-        <path d="M66 60 q12 10 24 0" stroke="#c46a5a" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      </svg>
-    </div>
+  const manager = kind === 'manager';
+  return html`<div className=${`diorama ${manager ? 'hire' : 'seek'}`} aria-hidden="true">
+    <img className="solo-figure" src=${manager ? 'public/figures/hiring-manager.png' : 'public/figures/candidate.png'} alt="" />
   </div>`;
 }
 function Landing({ api }) {
@@ -543,6 +494,10 @@ function Landing({ api }) {
       <div className="talk-choices boxes">
         <button type="button" className="choice-card seeker" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
         <button type="button" className="choice-card hirer" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
+        <div className="handshake" aria-hidden="true">
+          <img className="shake-person candidate" src="public/figures/candidate.png" alt="" />
+          <img className="shake-person manager" src="public/figures/hiring-manager.png" alt="" />
+        </div>
         <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
       ${role ? html`<article className="talk-bubble from-you"><p>${ROLE_REPLY[role]}</p></article>

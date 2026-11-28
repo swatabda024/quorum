@@ -375,15 +375,14 @@ tbody tr:hover { background: #fafbfe; }
 .talk-choices .choice-card { display: grid; gap: 8px; padding: 10px; border-radius: 18px; text-align: left; align-content: start; overflow: visible; position: relative; }
 .talk-choices .choice-card > span { font-size: 1rem; line-height: 1.3; }
 .talk-choices.d4 .talk-quiet { grid-column: 1 / -1; justify-self: center; }
-.diorama { height: 180px; border-radius: 14px; overflow: visible; position: relative; }
-.toon-slot { position: absolute; bottom: 0; width: 214px; height: 180px; pointer-events: none; }
-.toon-slot.candidate { right: -42px; z-index: 2; }
-.toon-slot.manager { left: -42px; z-index: 2; }
-.toon { width: 100%; height: 100%; display: block; overflow: visible; }
-.toon.candidate { animation: clasp-left 0.85s ease-in-out infinite; }
-.toon.manager { animation: clasp-right 0.85s ease-in-out infinite; }
-@keyframes clasp-left { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5px, -7px); } }
-@keyframes clasp-right { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-5px, -7px); } }
+.diorama { height: 340px; border-radius: 14px; overflow: visible; position: relative; }
+.handshake { position: absolute; left: 0; right: 0; top: 8px; height: 348px; pointer-events: none; z-index: 4; }
+.shake-person { position: absolute; width: auto; }
+.shake-person.candidate { left: calc(50% - 160px); top: 16px; height: 320px; z-index: 2; animation: clasp-left 1s ease-in-out infinite; }
+.shake-person.manager { left: calc(50% - 28px); top: 92px; height: 210px; z-index: 1; animation: clasp-right 1s ease-in-out infinite; }
+.solo-figure { display: none; }
+@keyframes clasp-left { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(18px, -6px); } }
+@keyframes clasp-right { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-18px, -6px); } }
 .diorama.seek { background: linear-gradient(160deg, #cfe4ff, #f7fbff 58%, #d7f6ee); }
 .diorama.hire { background: linear-gradient(160deg, #e4dcff, #f8f6ff 52%, #d9e6ff); }
 .diorama-spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: diorama-yaw 7.5s ease-in-out infinite; }
@@ -580,7 +579,9 @@ tbody tr:hover { background: #fafbfe; }
   .talk-stage { padding-top: 28px; }
   .talk-choices { flex-direction: column; }
   .talk-choices.d4, .talk-choices.boxes { grid-template-columns: 1fr; }
-  .toon-slot.candidate, .toon-slot.manager { left: 50%; right: auto; margin-left: -107px; }
+  .handshake { display: none; }
+  .solo-figure { display: block; height: 200px; width: auto; margin: 0 auto; }
+  .diorama { height: 210px; }
   .talk-choices button { width: 100%; }
   .weights { justify-content: center; }
   .land-sub, .tagline { margin-inline: auto; }
@@ -617,7 +618,7 @@ tbody tr:hover { background: #fafbfe; }
   .table-wrap { background: transparent; border: 0; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager { animation: none; opacity: 1; transform: none; }
+  .spinner, .sidebar, .slides > article, .device-stage, .flash-sheet, .portrait, .scene-art, .talk-line, .talk-choices, .talk-bubble, .talk-form, .landing.talk-moved .talk-stage, .diorama-spin, .sheet, .land-glow, .bomb, .fuse::after, .ray, .welcome-pop, .fly-ask, .choice-card.seeker, .choice-card.hirer, .diorama.seek .portrait, .diorama.hire .podium, .toon.candidate, .toon.manager, .shake-person.candidate, .shake-person.manager { animation: none; opacity: 1; transform: none; }
   .burst { display: none; }
   .cursor-trail { display: none; }
   .landing.talk, .landing.talk button, .landing.talk a, .landing.talk input { cursor: auto; }
