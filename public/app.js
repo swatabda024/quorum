@@ -495,8 +495,7 @@ function Landing({ api }) {
         <button type="button" className="choice-card seeker" data-cta="candidate" data-role="candidate" onClick=${() => pick('candidate')}><${CategoryScene} kind="candidate" /><span>Candidate seeking job</span></button>
         <button type="button" className="choice-card hirer" data-cta="employer" data-role="manager" onClick=${() => pick('manager')}><${CategoryScene} kind="manager" /><span>Hiring manager looking out for candidates</span></button>
         <div className="handshake" aria-hidden="true">
-          <img className="shake-person candidate" src="public/figures/candidate.png" alt="" />
-          <img className="shake-person manager" src="public/figures/hiring-manager.png" alt="" />
+          <img className="shake-pair" src="public/figures/handshake.png" alt="" />
         </div>
         <button type="button" className="talk-quiet" data-cta="admin" data-role="admin" onClick=${() => pick('admin')}>Admin</button>
       </div>`}
