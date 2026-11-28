@@ -104,8 +104,13 @@ a { color: var(--accent); }
 .toast.bad { background: var(--bad); }
 .modal-back { position: fixed; inset: 0; background: rgba(16, 22, 34, 0.46); display: grid; place-items: center; z-index: 50; padding: 1rem; }
 .modal { width: min(460px, 100%); background: white; border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow); display: grid; gap: 0.7rem; }
+.modal.wide { width: min(720px, 100%); max-height: calc(100vh - 2rem); overflow: auto; }
 .modal h2 { font-size: 1.35rem; }
 .modal p { color: var(--muted); line-height: 1.5; }
+.modal .prose { color: var(--ink); }
+.problem-clip { max-width: 28rem; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+a.btn { text-decoration: none; }
+a.fb-shortcut { text-decoration: none; }
 
 .public { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 3rem; }
 .topnav { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; }
@@ -263,8 +268,11 @@ tbody tr:hover { background: #fafbfe; }
 .person-card.r2 { border-top: 3px solid #b7bec8; }
 .person-card.r3 { border-top: 3px solid #c4956a; }
 .tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
-.tabs button { background: white; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.7rem; }
-.tabs button.active { background: transparent; color: var(--accent); border-color: transparent; box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+.tabs button, .tabs a { background: white; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.7rem; color: inherit; text-decoration: none; }
+.tabs button.active, .tabs a.active { background: transparent; color: var(--accent); border-color: transparent; box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+.navtab { text-decoration: none; }
+.side-nav a { display: block; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 0.55rem; font-weight: 600; color: inherit; text-decoration: none; }
+.side-nav a.active { background: var(--accent-soft); color: var(--accent); }
 .block { margin-top: 0.8rem; }
 .block h3 { font-size: 1rem; margin-bottom: 0.25rem; }
 

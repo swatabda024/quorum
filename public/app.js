@@ -40,6 +40,45 @@ function uid(prefix) {
   return `${prefix}-${[...bytes].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 function clean(value) { return String(value || '').replace(/\u0000/g, '').trim(); }
+function clip(text, n = 92) {
+  const value = clean(text);
+  if (!value) return 'No problem statement yet';
+  if (value.length <= n) return value;
+  return `${value.slice(0, n).replace(/\s+\S*$/, '')}…`;
+}
+function hrefFor(name, extra = {}) {
+  if (name === 'logout') return '#/landing';
+  if (name === 'login') return `#/login/${extra.role || 'candidate'}`;
+  let path = `#/${name}`;
+  if (extra.id) path += `/${extra.id}`;
+  if (extra.tab) path += `/${extra.tab}`;
+  return path;
+}
+function parseHash() {
+  const parts = String(location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (!parts.length) return { name: 'landing', id: '', role: '', tab: '' };
+  const name = parts[0];
+  if (name === 'login') return { name, id: '', role: parts[1] || 'candidate', tab: '' };
+  return { name, id: parts[1] || '', role: '', tab: parts[2] || '' };
+}
+function PathLink({ api, name, extra = {}, className, children, onNavigate, title }) {
+  return html`<a href=${hrefFor(name, extra)} className=${className || 'linkish'} title=${title || ''} data-job=${name === 'manager-job' && extra.id ? extra.id : undefined} onClick=${(event) => { event.preventDefault(); if (onNavigate) onNavigate(); api.go(name, extra); }}>${children}</a>`;
+}
+function ProblemBrief({ job, onClose }) {
+  const problem = (job && job.problem) || {};
+  return html`<div className="modal-back" role="dialog" aria-modal="true" onClick=${(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="modal wide">
+      <h2>Problem statement</h2>
+      <p className="fine">${job ? job.title : ''}</p>
+      <div className="block"><h3>Business background</h3><p className="prose">${problem.background || '—'}</p></div>
+      <div className="block"><h3>Problem to be solved</h3><p className="prose">${problem.description || '—'}</p></div>
+      <div className="block"><h3>Current challenges</h3><p className="prose">${problem.challenges || '—'}</p></div>
+      <div className="block"><h3>Expected outcome</h3><p className="prose">${problem.outcome || '—'}</p></div>
+      <div className="block"><h3>Submission instructions</h3><p className="prose">${problem.instructions || '—'}</p></div>
+      <button className="btn" type="button" onClick=${onClose}>Close</button>
+    </div>
+  </div>`;
+}
 function formatWhen(iso) {
   const date = new Date(iso);
   if (!iso || Number.isNaN(date.getTime())) return '—';
@@ -187,7 +226,7 @@ function Shell({ api, active, children, wide }) {
   const company = api.user.companyId ? companyById(api.db, api.user.companyId) : null;
   const shortcuts = html`<aside className="fb-rail left">
     <button type="button" className="fb-shortcut" onClick=${() => api.go(homeFor(api.user))}><span className="ico"><${Avatar} name=${api.user.name} size="sm" /></span><span>${api.user.name}</span></button>
-    ${items.map(([name, label, icon]) => html`<button key=${name} type="button" className=${`fb-shortcut ${active === name ? 'active' : ''}`} onClick=${() => { setOpen(false); api.go(name); }}><span className="ico">${icon}</span><span>${label}</span></button>`)}
+    ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`fb-shortcut ${active === name ? 'active' : ''}`} onNavigate=${() => setOpen(false)}><span className="ico">${icon}</span><span>${label}</span><//>`)}
     <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}><span className="ico">⎋</span><span>Log out</span></button>
   </aside>`;
   return html`<div className=${`shell fb-app ${open ? 'nav-open' : ''}`}>
@@ -198,7 +237,7 @@ function Shell({ api, active, children, wide }) {
         <div className="fb-search"><input placeholder="Search Quorum" aria-label="Search Quorum" /></div>
       </div>
       <nav className="navtabs" aria-label="Primary">
-        ${items.map(([name, label, icon]) => html`<button key=${name} type="button" className=${`navtab ${active === name ? 'on' : ''}`} aria-label=${label} title=${label} onClick=${() => api.go(name)}><span aria-hidden="true">${icon}</span></button>`)}
+        ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${icon}<//>`)}
       </nav>
       <div className="tb-right">
         <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
@@ -211,7 +250,7 @@ function Shell({ api, active, children, wide }) {
     </header>
     <button className="scrim" type="button" aria-label="Close menu" onClick=${() => setOpen(false)}></button>
   <aside className="sidebar" aria-hidden="true">
-      <nav className="side-nav">${items.map(([name, label]) => html`<button key=${name} type="button" className=${active === name ? 'active' : ''} onClick=${() => { setOpen(false); api.go(name); }}>${label}</button>`)}</nav>
+      <nav className="side-nav">${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${active === name ? 'active' : ''} onNavigate=${() => setOpen(false)}>${label}<//>`)}</nav>
     </aside>
     <div className=${`fb-body ${wide || api.user.role === 'manager' ? 'wide' : ''}`}>
       ${shortcuts}
@@ -838,6 +877,7 @@ function ManagerHome({ api }) {
   const applications = api.db.applications.filter((item) => jobs.some((job) => job.id === item.jobId) && item.status !== 'draft');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [brief, setBrief] = useState(null);
   const shown = jobs.filter((job) => (!query || job.title.toLowerCase().includes(query.toLowerCase())) && (!status || job.status === status));
   if (!company || company.status !== 'approved') {
     return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-home"><${PageHead} eyebrow="Employer" title=${company ? company.name : 'Company'} lede="Jobs stay closed until an admin approves the company." />
@@ -846,15 +886,23 @@ function ManagerHome({ api }) {
   }
   const cards = [['Jobs posted', jobs.length], ['Active jobs', jobs.filter((job) => job.status === 'published').length], ['Applications', applications.length], ['Shortlisted', applications.filter((item) => item.status === 'shortlisted').length]];
   return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-home">
-    <${PageHead} eyebrow=${company.name} title="Jobs" lede="Ranks are preliminary. Hiring status is yours."><${Button} onClick=${() => api.go('manager-new')}>Create new job<//><//>
+    <${PageHead} eyebrow=${company.name} title="Jobs" lede="Ranks are preliminary. Hiring status is yours."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>
     <section className="stats">${cards.map(([label, value]) => html`<article className="panel stat" key=${label}><strong className="num">${value}</strong><span>${label}</span></article>`)}</section>
     <div className="filters"><input placeholder="Search jobs" value=${query} onInput=${(event) => setQuery(event.target.value)} /><select value=${status} onChange=${(event) => setStatus(event.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">Awaiting approval</option><option value="published">Published</option><option value="suspended">Suspended</option></select></div>
-    ${shown.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Job title</th><th>Industry</th><th>Department</th><th>Experience</th><th>Posted</th><th>Applications</th><th>Vacancies</th><th>Status</th><th></th></tr></thead><tbody>
+    ${shown.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Job title</th><th>Problem statement</th><th>Applications</th><th>Status</th><th></th></tr></thead><tbody>
       ${shown.map((job) => {
         const count = applications.filter((item) => item.jobId === job.id).length;
-        return html`<tr key=${job.id}><td data-label="Job title">${job.title}</td><td data-label="Industry">${job.industry}</td><td data-label="Department">${job.department}</td><td data-label="Experience">${experienceLabel(job)}</td><td data-label="Posted">${formatWhen(job.createdAt)}</td><td data-label="Applications" className="num">${count}</td><td data-label="Vacancies" className="num">${job.vacancies}</td><td data-label="Status"><${StatusBadge} status=${job.status} /></td><td data-label="Action">${job.status === 'draft' ? html`<button className="btn secondary" type="button" onClick=${() => api.go('manager-edit', { id: job.id })}>Continue draft</button>` : html`<button className="btn secondary" type="button" data-job=${job.id} onClick=${() => api.go('manager-job', { id: job.id })}>View applications</button>`}</td></tr>`;
+        const dest = job.status === 'draft' ? 'manager-edit' : 'manager-job';
+        return html`<tr key=${job.id}>
+          <td data-label="Job title"><${PathLink} api=${api} name=${dest} extra=${{ id: job.id }}>${job.title}<//></td>
+          <td data-label="Problem statement"><button type="button" className="linkish problem-clip" onClick=${() => setBrief(job)}>${clip(job.problem && job.problem.description)}</button></td>
+          <td data-label="Applications" className="num"><${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }}>${count}<//></td>
+          <td data-label="Status"><${StatusBadge} status=${job.status} /></td>
+          <td data-label="Action">${job.status === 'draft' ? html`<${PathLink} api=${api} name="manager-edit" extra=${{ id: job.id }} className="btn secondary">Continue draft<//>` : html`<${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }} className="btn secondary" >View applications<//>`}</td>
+        </tr>`;
       })}
-    </tbody></table></div>` : html`<${Empty} title="No jobs yet" body="Create a job with both a description and a business problem."><${Button} onClick=${() => api.go('manager-new')}>Create new job<//><//>`}
+    </tbody></table></div>` : html`<${Empty} title="No jobs yet" body="Create a job with both a description and a business problem."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>`}
+    ${brief ? html`<${ProblemBrief} job=${brief} onClose=${() => setBrief(null)} />` : null}
   </div><//>`;
 }
 function JobEditor({ api }) {
@@ -1078,7 +1126,7 @@ function Review({ api, mode }) {
       <${Button} kind="danger" onClick=${() => act('rejected', true)}>Reject<//>
       <${Button} onClick=${() => act('selected', true)}>Select<//>
     </div>` : html`<p className="fine">Admin view. Hiring actions stay with the employer.</p>`}
-    <div className="tabs">${tabs.map(([id, label]) => html`<button key=${id} type="button" className=${tab === id ? 'active' : ''} onClick=${() => setTab(id)}>${label}</button>`)}</div>
+    <div className="tabs">${tabs.map(([id, label]) => html`<${PathLink} key=${id} api=${api} name=${mode === 'admin' ? 'admin-application' : 'manager-application'} extra=${{ id: application.id, tab: id }} className=${tab === id ? 'active' : ''}>${label}<//>`)}</div>
     <div className="two">
       <article className="panel">
         ${tab === 'overview' ? html`<div><p>${row.candidate.email} · ${row.candidate.phone}</p><p className="fine">${row.candidate.experienceYears || '—'} years · ${row.candidate.industry || '—'} · ${row.candidate.department || '—'}</p><p className="fine">${(row.candidate.skills || []).join(', ')}</p><p className="fine">${row.candidate.education || ''}</p><p className="fine">Applied ${formatWhen(application.submittedAt)}</p></div>` : null}
@@ -1220,7 +1268,7 @@ function AdminApplications({ api }) {
 function App() {
   const [db, setDb] = useState(loadDb);
   const [userId, setUserId] = useState(() => sessionStorage.getItem(SESSION_KEY) || '');
-  const [route, setRoute] = useState({ name: 'landing', id: '', role: 'candidate', tab: '' });
+  const [route, setRoute] = useState(parseHash);
   const [toast, setToast] = useState(null);
   const [modal, setModal] = useState(null);
   const user = db.users.find((item) => item.id === userId) || null;
@@ -1234,10 +1282,14 @@ function App() {
       setUserId('');
       setToast(null);
       setRoute({ name: 'landing', id: '', role: '', tab: '' });
+      if (location.hash !== '#/landing') history.replaceState(null, '', '#/landing');
       return;
     }
     if (extra.userId) setUserId(extra.userId);
-    setRoute({ name, id: extra.id || '', role: extra.role || '', tab: extra.tab || '' });
+    const next = { name, id: extra.id || '', role: extra.role || '', tab: extra.tab || '' };
+    setRoute(next);
+    const hash = hrefFor(name, extra);
+    if (location.hash !== hash) history.replaceState(null, '', hash);
     window.scrollTo(0, 0);
   }
   function notify(text, tone = 'good') { setToast({ text, tone, id: Date.now() }); }
@@ -1257,6 +1309,14 @@ function App() {
     if (needs && (!user || user.role !== needs)) setRoute({ name: user ? homeFor(user) : 'landing', id: '', role: '', tab: '' });
     else if (user && ['landing', 'login', 'register-candidate', 'register-employer'].includes(route.name)) setRoute({ name: homeFor(user), id: '', role: '', tab: '' });
   }, [route.name, userId]);
+  useEffect(() => {
+    function onHash() {
+      const next = parseHash();
+      setRoute((current) => (current.name === next.name && current.id === next.id && current.role === next.role && current.tab === next.tab ? current : next));
+    }
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const api = { db, user, route, go, commit, notify, ask, reset };
   let body;
   if (route.name === 'landing') body = html`<${Landing} api=${api} />`;
