@@ -1,6 +1,6 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
-const STORE_KEY = 'quorum-marketplace-v2';
+const STORE_KEY = 'quorum-marketplace-v3';
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {
@@ -68,6 +68,26 @@ function PathLink({ api, name, extra = {}, className, children, onNavigate, titl
     if (onNavigate) onNavigate();
     api.go(name, extra);
   }}>${children}</a>`;
+}
+function DocIcons({ onJd, onProblem }) {
+  return html`<div className="doc-icons">
+    <button type="button" className="icon-pop" aria-label="Job description" title="Job description" onClick=${onJd}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.2L19 8.2V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M14 3.5V8h5.2M8.5 13h7M8.5 16.5h5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+    </button>
+    <button type="button" className="icon-pop" aria-label="Problem statement" title="Problem statement" onClick=${onProblem}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M9.6 9.2a2.4 2.4 0 1 1 3.1 2.3c-.8.4-1.2.9-1.2 1.7V14.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
+    </button>
+  </div>`;
+}
+function JdBrief({ job, onClose }) {
+  return html`<div className="modal-back" role="dialog" aria-modal="true" onClick=${(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="modal wide">
+      <h2>Job description</h2>
+      <p className="fine">${job ? job.title : ''}</p>
+      <${JdView} job=${job} />
+      <button className="btn" type="button" onClick=${onClose}>Close</button>
+    </div>
+  </div>`;
 }
 function ProblemBrief({ job, onClose }) {
   const problem = (job && job.problem) || {};
@@ -767,6 +787,7 @@ function CandidateJobs({ api }) {
 }
 function JobCard({ api, job }) {
   const company = companyById(api.db, job.companyId);
+  const [popup, setPopup] = useState('');
   return html`<article className="panel feed-post job-card">
     <header className="feed-head">
       <${Avatar} name=${company ? company.name : 'Company'} size="sm" />
@@ -774,6 +795,7 @@ function JobCard({ api, job }) {
     </header>
     <div className="feed-body">
       <h3>${job.title}</h3>
+      <${DocIcons} onJd=${() => setPopup('jd')} onProblem=${() => setPopup('problem')} />
       <${JobFacts} job=${job} company=${company ? company.name : 'Company'} />
       <p className="muted">${job.jd.overview}</p>
     </div>
@@ -781,9 +803,12 @@ function JobCard({ api, job }) {
       <button className="btn" type="button" onClick=${() => api.go('candidate-job', { id: job.id })}>View role</button>
       <button className="btn secondary" type="button" onClick=${() => api.go('candidate-job', { id: job.id })}>Read challenge</button>
     </div>
+    ${popup === 'jd' ? html`<${JdBrief} job=${job} onClose=${() => setPopup('')} />` : null}
+    ${popup === 'problem' ? html`<${ProblemBrief} job=${job} onClose=${() => setPopup('')} />` : null}
   </article>`;
 }
 function CandidateJob({ api }) {
+  const [popup, setPopup] = useState('');
   const job = liveJobs(api.db).find((item) => item.id === api.route.id) || api.db.jobs.find((item) => item.id === api.route.id && item.status === 'published');
   if (!job || (companyById(api.db, job.companyId) || {}).status !== 'approved') {
     return html`<${Shell} api=${api} active="candidate-jobs"><${Empty} title="This role is not open" body="It may be awaiting approval or no longer published."><${Button} onClick=${() => api.go('candidate-jobs')}>Back to jobs<//><//><//>`;
@@ -794,6 +819,7 @@ function CandidateJob({ api }) {
   const goApply = () => existing && existing.status !== 'draft' ? api.go('candidate-application', { id: existing.id }) : api.go('candidate-apply', { id: job.id });
   return html`<${Shell} api=${api} active="candidate-jobs"><div data-screen="candidate-job">
     <${PageHead} eyebrow=${company.name} title=${job.title}><${Button} onClick=${goApply}>${label}<//><//>
+    <${DocIcons} onJd=${() => setPopup('jd')} onProblem=${() => setPopup('problem')} />
     <${JobFacts} job=${job} company=${company.name} />
     <div className="two" style=${{ marginTop: '0.8rem' }}>
       <div className="stack">
@@ -807,6 +833,8 @@ function CandidateJob({ api }) {
         <${Button} onClick=${goApply}>${label}<//>
       </aside>
     </div>
+    ${popup === 'jd' ? html`<${JdBrief} job=${job} onClose=${() => setPopup('')} />` : null}
+    ${popup === 'problem' ? html`<${ProblemBrief} job=${job} onClose=${() => setPopup('')} />` : null}
   </div><//>`;
 }
 function CandidateApply({ api }) {
@@ -1023,7 +1051,7 @@ function ManagerHome({ api }) {
   const applications = api.db.applications.filter((item) => jobs.some((job) => job.id === item.jobId) && item.status !== 'draft');
   const [query, setQuery] = useState(() => sessionStorage.getItem('quorum-q') || '');
   const [status, setStatus] = useState('');
-  const [brief, setBrief] = useState(null);
+  const [popup, setPopup] = useState(null);
   const shown = jobs.filter((job) => (!query || job.title.toLowerCase().includes(query.toLowerCase())) && (!status || job.status === status));
   if (!company || company.status !== 'approved') {
     return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-home"><${PageHead} eyebrow="Employer" title=${company ? company.name : 'Company'} lede="Jobs stay closed until an admin approves the company." />
@@ -1050,8 +1078,8 @@ function ManagerHome({ api }) {
           return html`<li className="desk-job" key=${job.id}>
             <div className="desk-job-main">
               <${PathLink} api=${api} name=${dest} extra=${{ id: job.id }} className="desk-title">${job.title}<//>
+              <${DocIcons} onJd=${() => setPopup({ job, kind: 'jd' })} onProblem=${() => setPopup({ job, kind: 'problem' })} />
               <p className="desk-meta">${[job.department, job.location, experienceLabel(job)].filter(Boolean).join(' · ')}</p>
-              <button type="button" className="linkish problem-clip" onClick=${() => setBrief(job)}>${clip(job.problem && job.problem.description)}</button>
             </div>
             <div className="desk-job-side">
               <${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }} className="desk-count"><strong className="num">${count}</strong><span>Applications</span><//>
@@ -1062,7 +1090,8 @@ function ManagerHome({ api }) {
         })}
       </ol>` : html`<${Empty} title="No jobs yet" body="Create a job with both a description and a business problem."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>`}
     </section>
-    ${brief ? html`<${ProblemBrief} job=${brief} onClose=${() => setBrief(null)} />` : null}
+    ${popup && popup.kind === 'jd' ? html`<${JdBrief} job=${popup.job} onClose=${() => setPopup(null)} />` : null}
+    ${popup && popup.kind === 'problem' ? html`<${ProblemBrief} job=${popup.job} onClose=${() => setPopup(null)} />` : null}
   </div><//>`;
 }
 function JobEditor({ api }) {

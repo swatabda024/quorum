@@ -243,6 +243,10 @@ a.brand:hover { opacity: 0.85; }
 .desk-job:first-child { border-top: 0; }
 .desk-title { display: inline-block; font-size: 1.08rem; font-weight: 700; color: #1c1915; text-decoration: none; letter-spacing: -0.02em; }
 .desk-title:hover { color: #8a5a18; }
+.doc-icons { display: flex; gap: 8px; margin: 8px 0 2px; }
+.icon-pop { width: 34px; height: 34px; padding: 0; border-radius: 999px; border: 1px solid #d9d0c3; background: #fffdf9; color: #241f1a; display: inline-grid; place-items: center; }
+.icon-pop svg { width: 16px; height: 16px; }
+.icon-pop:hover { background: #241f1a; color: #f6f1e8; border-color: #241f1a; }
 .desk-meta { margin: 4px 0 8px; color: #7a7064; font-size: 0.82rem; }
 .desk .problem-clip { color: #3f3830; font-weight: 500; line-height: 1.45; }
 .desk .problem-clip:hover { color: #8a5a18; }
