@@ -126,7 +126,7 @@ async function main() {
     await waitFor(send, sessionId, "document.querySelector('[data-screen=candidate-apply]') ? 'apply' : ''");
     await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Use profile CV').click(); true");
     await click(send, sessionId, "[...document.querySelectorAll('button')].find((button) => button.textContent === 'Continue').click(); true");
-    await waitFor(send, sessionId, "document.querySelectorAll('textarea').length === 4 ? 'fields' : ''");
+    await waitFor(send, sessionId, "document.querySelectorAll('textarea').length === 3 ? 'fields' : ''");
     await click(send, sessionId, `(() => {
       const text = 'The complaint has no owner after the acknowledgement, so the same issue returns. I would use the CRM and EMR, name one owner, and close cases inside 15 days. Step 1 confirm the categories. Step 2 route each case. Step 3 review themes every week with clinical operations.';
       document.querySelectorAll('textarea').forEach((field) => {
@@ -152,14 +152,17 @@ async function main() {
     await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
     await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
-    await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
+    const meeraDesk = await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? document.body.innerText : ''");
+    assert(meeraDesk.includes('Axis Bank'), 'meera desk is not Axis Bank');
+    assert(!meeraDesk.includes('Northwind'), 'northwind still on meera desk');
+    assert(!meeraDesk.includes('Digital Lending Compliance Manager'), 'legacy role still on meera desk');
     await click(send, sessionId, "document.querySelector('a.brand').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=landing]') && location.hash === '#/landing' ? 'logo' : ''");
     await click(send, sessionId, "document.querySelector('[data-cta=employer]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-cta=signin]') ? 'signin' : ''");
     await click(send, sessionId, "document.querySelector('[data-cta=signin]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('[name=username]') ? 'form' : ''");
-    await click(send, sessionId, "document.querySelector('[name=username]').value='meera.iyer'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
+    await click(send, sessionId, "document.querySelector('[name=username]').value='nalini.deshpande'; document.querySelector('[name=password]').value='manager123'; document.querySelector('form').requestSubmit(); true");
     await waitFor(send, sessionId, "document.querySelector('[data-screen=manager-home]') ? 'desk' : ''");
     await click(send, sessionId, "document.querySelector('[data-job=job-lending]').click(); true");
     await waitFor(send, sessionId, "document.querySelector('.top3 [data-rank=\"1\"]') ? 'top' : ''");

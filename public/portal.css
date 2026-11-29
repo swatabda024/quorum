@@ -104,12 +104,25 @@ a { color: var(--accent); }
   box-shadow: var(--shadow);
 }
 .toast.bad { background: var(--bad); }
-.modal-back { position: fixed; inset: 0; background: rgba(16, 22, 34, 0.46); display: grid; place-items: center; z-index: 50; padding: 1rem; }
+.modal-back { position: fixed; inset: 0; background: rgba(28, 25, 21, 0.46); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
 .modal { width: min(460px, 100%); background: white; border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow); display: grid; gap: 0.7rem; }
 .modal.wide { width: min(720px, 100%); max-height: calc(100vh - 2rem); overflow: auto; }
+.modal.wide.brief { max-height: calc(100dvh - 2rem); min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 0; gap: 0; }
+.modal-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem 0.85rem; border-bottom: 1px solid #eee6db; background: #fff; }
+.modal-head h2 { margin: 0; }
+.modal-head .fine { margin: 0.2rem 0 0; }
+.modal-close { flex: none; }
+.modal-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0.9rem 1.1rem 1.15rem; -webkit-overflow-scrolling: touch; }
 .modal h2 { font-size: 1.35rem; }
 .modal p { color: var(--muted); line-height: 1.5; }
 .modal .prose { color: var(--ink); }
+@media (max-width: 640px) {
+  .modal-back { padding: 0.5rem; align-items: stretch; }
+  .modal.wide.brief { width: 100%; max-height: calc(100dvh - 1rem); border-radius: 12px; }
+  .modal-head { padding: 0.85rem 0.9rem; }
+  .modal-head h2 { font-size: 1.15rem; }
+  .modal-scroll { padding: 0.75rem 0.9rem 1rem; }
+}
 .problem-clip { max-width: 28rem; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .problem-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.55rem; width: 100%; max-width: 22rem; background: none; border: 0; padding: 0; text-align: left; color: var(--ink); font-weight: 500; }
 .problem-toggle::after { content: "▾"; color: var(--muted); }

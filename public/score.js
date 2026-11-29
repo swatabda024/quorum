@@ -5,10 +5,9 @@
 
 const MERIT_WEIGHTS = {
   solution: {
-    scope: 15,
-    systems: 10,
-    recommended: 30,
-    workflow: 15
+    overview: 30,
+    systems: 15,
+    workflow: 25
   },
   cv: {
     experience: 10,
@@ -19,10 +18,9 @@ const MERIT_WEIGHTS = {
 };
 
 const MERIT_LABELS = {
-  scope: 'Scope of Problem',
-  systems: 'Systems Used',
-  recommended: 'Recommended Solution',
-  workflow: 'Basic Workflow',
+  overview: 'Overview',
+  systems: 'System used',
+  workflow: 'Workflow',
   experience: 'Relevant Experience',
   skills: 'Skills Match',
   industry: 'Industry / Functional Relevance',
@@ -82,13 +80,17 @@ function finalScore(solutionScore, cvScore) {
   return Math.round(value * 10) / 10;
 }
 
+function problemReference(problem) {
+  if (!problem) return '';
+  if (Array.isArray(problem.parts)) return problem.parts.map((part) => `${part.label || ''} ${part.text || ''}`).join('\n');
+  return [problem.background, problem.description, problem.challenges, problem.outcome, problem.instructions].filter(Boolean).join('\n');
+}
+
 function jobReference(job) {
   const jd = job.jd || {};
-  const problem = job.problem || {};
   return [
     job.title, job.industry, job.department, jd.overview, jd.responsibilities, jd.experience,
-    jd.skills, jd.qualifications, jd.additional, problem.background, problem.description,
-    problem.challenges, problem.outcome, problem.instructions, (job.systems || []).join(' ')
+    jd.skills, jd.qualifications, jd.additional, problemReference(job.problem), (job.systems || []).join(' ')
   ].join('\n');
 }
 
@@ -138,10 +140,10 @@ function evaluateApplication(job, candidate, application) {
   const reference = jobReference(job);
   const solution = application.solution || {};
   const cvText = application.cvText || candidate.cvText || '';
+  const overviewText = solution.overview || [solution.scope, solution.recommended].filter(Boolean).join('\n');
   const solutionParts = {
-    scope: sectionQuality(solution.scope, reference),
+    overview: sectionQuality(overviewText, reference),
     systems: sectionQuality(solution.systems, `${reference}\n${(job.systems || []).join(' ')}`),
-    recommended: sectionQuality(solution.recommended, reference),
     workflow: sectionQuality(solution.workflow, reference)
   };
   const cvParts = {
