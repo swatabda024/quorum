@@ -212,7 +212,6 @@ a.brand:hover { opacity: 0.85; }
   display: flex; align-items: center; gap: 0.65rem; width: 100%; text-align: left;
   border: 0; background: transparent; border-radius: 8px; padding: 0.55rem 0.45rem; font-weight: 600;
 }
-.rail-name { margin: 0 0.15rem 0.15rem; padding: 0.35rem 0.7rem 0.15rem; font-weight: 700; color: var(--ink); }
 .fb-shortcut { border-radius: 10px; padding: 0.65rem 0.75rem; }
 .fb-shortcut:hover { background: #efeae2; }
 .fb-shortcut.active { background: #241f1a; color: #f6f1e8; }
