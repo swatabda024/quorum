@@ -251,12 +251,9 @@ function Shell({ api, active, children, wide }) {
     <header className="fb-topbar topbar">
       <div className="tb-left">
         <${Logo} href="#/landing" />
-        <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
-      <nav className="navtabs" aria-label="Primary">
-        ${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${label}<//>`)}
-      </nav>
       <div className="tb-right">
+        <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
         <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
         <span className="rolepill">${api.user.role === 'manager' ? 'Employer' : api.user.role === 'admin' ? 'Admin' : 'Candidate'}</span>
         <${PathLink} api=${api} name=${profileTo} className="fb-profile">
@@ -700,27 +697,31 @@ function CandidateHome({ api }) {
   return html`<${Shell} api=${api} active="candidate-home"><div data-screen="candidate-home">
     <${PageHead} eyebrow="Candidate" title="Your applications" lede="Ranks are for you alone. A rank is not a hiring decision."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>
     <section className="stats">${cards.map(([label, value]) => html`<article className="panel stat" key=${label}><strong className="num">${value}</strong><span>${label}</span></article>`)}</section>
-    ${mine.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Application ID</th><th>Job title</th><th>Problem statement</th><th>Company</th><th>Applied</th><th>Status</th><th>Rank</th><th>Applicants</th><th></th></tr></thead><tbody>
-      ${mine.map((application) => {
-        const job = api.db.jobs.find((item) => item.id === application.jobId);
-        const company = job ? companyById(api.db, job.companyId) : null;
-        const rank = ownRank(api.db, application);
-        const applicants = api.db.applications.filter((item) => item.jobId === application.jobId && item.status !== 'draft').length;
-        const open = openId === application.id;
-        return html`<tr key=${application.id}>
-          <td data-label="Application ID">${application.publicId}</td>
-          <td data-label="Job title">${job ? job.title : 'Role'}</td>
-          <td data-label="Problem statement"><button type="button" className="problem-toggle" data-problem=${application.id} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpenId(open ? '' : application.id)}>${clip(job && job.problem && job.problem.description)}</button></td>
-          <td data-label="Company">${company ? company.name : '—'}</td>
-          <td data-label="Applied">${formatWhen(application.submittedAt)}</td>
-          <td data-label="Status"><${StatusBadge} status=${application.status} /></td>
-          <td data-label="Rank"><${RankMark} rank=${rank && rank.rank} total=${rank && rank.totalEvaluated} /></td>
-          <td data-label="Applicants" className="num">${applicants}</td>
-          <td data-label="Action"><button className="btn secondary" type="button" onClick=${() => api.go('candidate-application', { id: application.id })}>View</button></td>
-        </tr>
-        ${open ? html`<tr className="problem-row" key=${`${application.id}-problem`}><td colspan="9"><${ProblemDetail} job=${job} /></td></tr>` : null}`;
-      })}
-    </tbody></table></div>` : html`<${Empty} title="No applications yet" body="Find a role, read the business challenge, and submit a CV with a four-part solution."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>`}
+    ${mine.length ? html`<section className="desk-sheet" aria-label="Applications">
+      <p className="sheet-label">Problem statement</p>
+      <ol className="desk-jobs">
+        ${mine.map((application) => {
+          const job = api.db.jobs.find((item) => item.id === application.jobId);
+          const company = job ? companyById(api.db, job.companyId) : null;
+          const rank = ownRank(api.db, application);
+          const applicants = api.db.applications.filter((item) => item.jobId === application.jobId && item.status !== 'draft').length;
+          const open = openId === application.id;
+          return html`<li className="desk-job" key=${application.id}>
+            <div className="desk-job-main">
+              <p className="desk-title">${job ? job.title : 'Role'}</p>
+              <p className="desk-meta">${[application.publicId, company ? company.name : '—', formatWhen(application.submittedAt), `${applicants} applicants`].join(' · ')}</p>
+              <button type="button" className="linkish problem-clip" data-problem=${application.id} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpenId(open ? '' : application.id)}>${clip(job && job.problem && job.problem.description)}</button>
+              ${open ? html`<${ProblemDetail} job=${job} />` : null}
+            </div>
+            <div className="desk-job-side">
+              <${RankMark} rank=${rank && rank.rank} total=${rank && rank.totalEvaluated} />
+              <${StatusBadge} status=${application.status} />
+              <button className="btn secondary" type="button" onClick=${() => api.go('candidate-application', { id: application.id })}>View</button>
+            </div>
+          </li>`;
+        })}
+      </ol>
+    </section>` : html`<${Empty} title="No applications yet" body="Find a role, read the business challenge, and submit a CV with a four-part solution."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>`}
   </div><//>`;
 }
 function CandidateJobs({ api }) {
