@@ -1,6 +1,7 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
 const STORE_KEY = 'quorum-marketplace-v4';
+const PREVIOUS_KEYS = ['quorum-marketplace-v1', 'quorum-marketplace-v2', 'quorum-marketplace-v3'];
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {
@@ -19,6 +20,17 @@ const NEEDS = {};
 ['manager-home', 'manager-new', 'manager-edit', 'manager-job', 'manager-application'].forEach((name) => { NEEDS[name] = 'manager'; });
 ['admin-home', 'admin-candidates', 'admin-companies', 'admin-jobs', 'admin-applications', 'admin-application'].forEach((name) => { NEEDS[name] = 'admin'; });
 
+function persist(db) {
+  try {
+    PREVIOUS_KEYS.forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  } catch (error) {
+    try {
+      PREVIOUS_KEYS.forEach((key) => localStorage.removeItem(key));
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    } catch (again) { /* The page still opens from memory when storage is full. */ }
+  }
+}
 function loadDb() {
   let db = null;
   try {
@@ -30,7 +42,9 @@ function loadDb() {
   } catch (error) { db = null; }
   if (!db) db = JSON.parse(JSON.stringify(SEED));
   const changed = attachEvaluations(db);
-  if (!localStorage.getItem(STORE_KEY) || changed) localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  try {
+    if (!localStorage.getItem(STORE_KEY) || changed) persist(db);
+  } catch (error) { /* Storage can be unavailable. The screen still renders. */ }
   return db;
 }
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -1462,7 +1476,7 @@ function App() {
   const [modal, setModal] = useState(null);
   const user = db.users.find((item) => item.id === userId) || null;
   function commit(next) {
-    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    persist(next);
     setDb(next);
   }
   function go(name, extra = {}) {
@@ -1484,7 +1498,10 @@ function App() {
   function notify(text, tone = 'good') { setToast({ text, tone, id: Date.now() }); }
   function ask(options) { setModal(options); }
   function reset() {
-    localStorage.removeItem(STORE_KEY);
+    try {
+      localStorage.removeItem(STORE_KEY);
+      PREVIOUS_KEYS.forEach((key) => localStorage.removeItem(key));
+    } catch (error) { /* Reload still starts from the built-in jobs. */ }
     sessionStorage.removeItem(SESSION_KEY);
     location.reload();
   }
