@@ -228,10 +228,10 @@ function Shell({ api, active, children, wide }) {
   const [open, setOpen] = useState(false);
   const home = homeFor(api.user);
   const items = api.user.role === 'candidate'
-    ? [['candidate-home', 'Home', '🏠'], ['candidate-jobs', 'Jobs', '💼'], ['candidate-profile', 'Profile', '👤']]
+    ? [['candidate-home', 'Home'], ['candidate-jobs', 'Jobs'], ['candidate-profile', 'Profile']]
     : api.user.role === 'manager'
-      ? [['manager-home', 'Home', '🏠'], ['manager-new', 'Create job', '➕']]
-      : [['admin-home', 'Overview', '🏠'], ['admin-candidates', 'Candidates', '👤'], ['admin-companies', 'Companies', '🏢'], ['admin-jobs', 'Jobs', '💼'], ['admin-applications', 'Applications', '📝']];
+      ? [['manager-home', 'Home'], ['manager-new', 'Create job']]
+      : [['admin-home', 'Overview'], ['admin-candidates', 'Candidates'], ['admin-companies', 'Companies'], ['admin-jobs', 'Jobs'], ['admin-applications', 'Applications']];
   const profileTo = api.user.role === 'candidate' ? 'candidate-profile' : home;
   function submitSearch(event) {
     event.preventDefault();
@@ -242,9 +242,9 @@ function Shell({ api, active, children, wide }) {
     else api.go('manager-home', { q });
   }
   const shortcuts = html`<aside className="fb-rail left">
-    <${PathLink} api=${api} name=${home} className="fb-shortcut" onNavigate=${() => setOpen(false)}><span className="ico"><${Avatar} name=${api.user.name} size="sm" /></span><span>${api.user.name}</span><//>
-    ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`fb-shortcut ${active === name ? 'active' : ''}`} onNavigate=${() => setOpen(false)}><span className="ico">${icon}</span><span>${label}</span><//>`)}
-    <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}><span className="ico">⎋</span><span>Log out</span></button>
+    <p className="rail-name">${api.user.name}</p>
+    ${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`fb-shortcut ${active === name ? 'active' : ''}`} onNavigate=${() => setOpen(false)}>${label}<//>`)}
+    <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}>Log out</button>
   </aside>`;
   return html`<div className=${`shell fb-app ${open ? 'nav-open' : ''}`}>
     <a className="skip" href="#content" onClick=${(event) => { event.preventDefault(); const node = document.getElementById('content'); if (node) node.scrollIntoView(); }}>Skip to content</a>
@@ -254,7 +254,7 @@ function Shell({ api, active, children, wide }) {
         <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
       <nav className="navtabs" aria-label="Primary">
-        ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${api.user.role === 'manager' ? label : icon}<//>`)}
+        ${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${label}<//>`)}
       </nav>
       <div className="tb-right">
         <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
