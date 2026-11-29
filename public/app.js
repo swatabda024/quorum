@@ -453,15 +453,25 @@ function Landing({ api }) {
   const [role, setRole] = useState('');
   const [mode, setMode] = useState('');
   const [error, setError] = useState('');
+  const [cred, setCred] = useState({ username: '', password: '', picked: '' });
   const threadRef = useRef(null);
   useEffect(() => {
     const node = threadRef.current && threadRef.current.querySelector('.talk-latest');
     if (node) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [role, mode]);
+  useEffect(() => {
+    const field = threadRef.current && threadRef.current.querySelector('[name=username]');
+    if (cred.picked && field) field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [cred.picked]);
   function pick(next) {
     setRole(next);
     setMode('');
     setError('');
+    setCred({ username: '', password: '', picked: '' });
+  }
+  function fillDemo(account) {
+    setError('');
+    setCred({ username: account.username, password: account.password, picked: account.username });
   }
   function onSubmit(event) {
     event.preventDefault();
@@ -519,11 +529,11 @@ function Landing({ api }) {
         </div>`}
         ${mode === 'signin' ? html`<form className="talk-form talk-latest" onSubmit=${onSubmit}>
           <p className="talk-form-label">Sign in as ${ROLE_REPLY[role]}</p>
-          <input className="input-lg" name="username" autocomplete="username" placeholder="Email or username" required />
-          <input className="input-lg" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
+          <input key=${`user-${cred.picked}`} className="input-lg" name="username" autocomplete="off" placeholder="Email or username" defaultValue=${cred.username} required />
+          <input key=${`pass-${cred.picked}`} className="input-lg" name="password" type=${cred.picked ? 'text' : 'password'} autocomplete="off" placeholder="Password" defaultValue=${cred.password} required />
           ${error ? html`<p className="banner bad">${error}</p>` : null}
           <${Button} type="submit">Continue<//>
-          <${DemoAccess} role=${role} />
+          <${DemoAccess} role=${role} picked=${cred.picked} onPick=${fillDemo} />
         </form>` : null}` : null}
       <p className="fine center land-reset"><button className="textish" type="button" onClick=${api.reset}>Reset demo data</button></p>
     </div>
@@ -531,20 +541,43 @@ function Landing({ api }) {
   </div>`;
 }
 
-function DemoAccess({ role }) {
-  const copy = {
-    candidate: 'Password candidate123. Try arjun.mehta, neha.kulkarni, rohan.desai, or fatima.qureshi. You can also use the email.',
-    manager: 'Password manager123. meera.iyer, kabir.shah, and anika.rao are approved. dev.patel is waiting on company approval.',
-    admin: 'Username admin. Password admin123.'
-  }[role];
-  return html`<aside className="demo"><strong>Demo access on this computer</strong><p>${copy}</p></aside>`;
+const DEMO_ACCOUNTS = {
+  candidate: [
+    { name: 'Arjun Mehta', username: 'arjun.mehta', password: 'candidate123' },
+    { name: 'Neha Kulkarni', username: 'neha.kulkarni', password: 'candidate123' },
+    { name: 'Rohan Desai', username: 'rohan.desai', password: 'candidate123' },
+    { name: 'Fatima Qureshi', username: 'fatima.qureshi', password: 'candidate123' }
+  ],
+  manager: [
+    { name: 'Meera Iyer', username: 'meera.iyer', password: 'manager123' },
+    { name: 'Kabir Shah', username: 'kabir.shah', password: 'manager123' },
+    { name: 'Anika Rao', username: 'anika.rao', password: 'manager123' },
+    { name: 'Dev Patel', username: 'dev.patel', password: 'manager123', note: 'Company pending' }
+  ],
+  admin: [
+    { name: 'Platform Admin', username: 'admin', password: 'admin123' }
+  ]
+};
+function DemoAccess({ role, picked, onPick }) {
+  const accounts = DEMO_ACCOUNTS[role] || DEMO_ACCOUNTS.candidate;
+  return html`<aside className="demo">
+    <strong>Demo access</strong>
+    <p>Choose an account. The username and password fill in above, then press Continue.</p>
+    <div className="demo-accounts">
+      ${accounts.map((account) => html`<button type="button" key=${account.username} className=${picked === account.username ? 'demo-account on' : 'demo-account'} aria-pressed=${picked === account.username} onClick=${() => onPick(account)}>
+        <span className="demo-name">${account.name}</span>
+        <span className="demo-id">${account.note ? `${account.username} · ${account.note}` : account.username}</span>
+      </button>`)}
+    </div>
+  </aside>`;
 }
-function PasswordField({ label, name, error, autoComplete }) {
-  const [show, setShow] = useState(false);
-  return html`<label className="field"><span>${label}</span><span className="pass-line"><input name=${name} type=${show ? 'text' : 'password'} autocomplete=${autoComplete} required /><button className="btn secondary" type="button" onClick=${() => setShow(!show)}>${show ? 'Hide' : 'Show'}</button></span>${error ? html`<span className="error">${error}</span>` : null}</label>`;
+function PasswordField({ label, name, error, autoComplete, defaultValue, fieldKey, revealed }) {
+  const [show, setShow] = useState(Boolean(revealed));
+  return html`<label className="field"><span>${label}</span><span className="pass-line"><input key=${fieldKey || name} name=${name} defaultValue=${defaultValue || ''} type=${show ? 'text' : 'password'} autocomplete=${autoComplete} required /><button className="btn secondary" type="button" onClick=${() => setShow(!show)}>${show ? 'Hide' : 'Show'}</button></span>${error ? html`<span className="error">${error}</span>` : null}</label>`;
 }
 function Login({ api, role }) {
   const [error, setError] = useState('');
+  const [cred, setCred] = useState({ username: '', password: '', picked: '' });
   const title = role === 'manager' ? 'Employer sign in' : role === 'admin' ? 'Admin sign in' : 'Candidate sign in';
   function onSubmit(event) {
     event.preventDefault();
@@ -562,10 +595,10 @@ function Login({ api, role }) {
     <p className="eyebrow">${role || 'candidate'}</p>
     <h1>${title}</h1>
     ${error ? html`<p className="banner bad">${error}</p>` : null}
-    <label className="field"><span>Email or username</span><input name="username" autocomplete="username" required /></label>
-    <${PasswordField} label="Password" name="password" autoComplete="current-password" />
+    <label className="field"><span>Email or username</span><input key=${`user-${cred.picked}`} name="username" autocomplete="off" defaultValue=${cred.username} required /></label>
+    <${PasswordField} key=${cred.picked || 'password'} label="Password" name="password" autoComplete="off" defaultValue=${cred.password} fieldKey=${cred.picked || 'password'} revealed=${Boolean(cred.picked)} />
     <${Button} type="submit">Sign in<//>
-    <${DemoAccess} role=${role || 'candidate'} />
+    <${DemoAccess} role=${role || 'candidate'} picked=${cred.picked} onPick=${(account) => { setError(''); setCred({ username: account.username, password: account.password, picked: account.username }); }} />
     ${role === 'admin' ? null : html`<p className="fine">New here? <button className="textish" type="button" onClick=${() => api.go(role === 'manager' ? 'register-employer' : 'register-candidate')}>Create an account</button></p>`}
     <button className="textish" type="button" onClick=${() => api.go('landing')}>Back to Quorum</button>
   </form></div>`;
