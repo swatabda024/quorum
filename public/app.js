@@ -1,6 +1,6 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
-const STORE_KEY = 'quorum-marketplace-v3';
+const STORE_KEY = 'quorum-marketplace-v4';
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {
@@ -235,7 +235,7 @@ function Challenge({ job }) {
 }
 function JdView({ job }) {
   const jd = job.jd || {};
-  const blocks = [['Role overview', jd.overview], ['Key responsibilities', jd.responsibilities], ['Required experience', jd.experience], ['Required skills', jd.skills], ['Qualifications', jd.qualifications], ['Additional requirements', jd.additional]];
+  const blocks = [['Role overview', jd.overview], ['Key responsibilities', jd.responsibilities], ['Required experience', jd.experience], ['Required skills', jd.skills], ['Qualifications', jd.qualifications], ['Additional requirements', jd.additional]].filter(([, text]) => String(text || '').trim());
   return html`<div className="stack">${blocks.map(([title, text]) => html`<section className="block" key=${title}><h3>${title}</h3><p className="prose">${text}</p></section>`)}</div>`;
 }
 function Stepper({ steps, current }) {
