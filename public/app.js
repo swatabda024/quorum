@@ -276,7 +276,6 @@ function Shell({ api, active, children, wide }) {
     else api.go('manager-home', { q });
   }
   const shortcuts = html`<aside className="fb-rail left">
-    <p className="rail-name">${api.user.name}</p>
     ${items.map(([name, label]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`fb-shortcut ${active === name ? 'active' : ''}`} onNavigate=${() => setOpen(false)}>${label}<//>`)}
     <button type="button" className="fb-shortcut" data-go="logout" onClick=${() => api.go('logout')}>Log out</button>
   </aside>`;
