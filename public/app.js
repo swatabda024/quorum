@@ -1066,7 +1066,10 @@ function ManagerHome({ api }) {
   const [query, setQuery] = useState(() => sessionStorage.getItem('quorum-q') || '');
   const [status, setStatus] = useState('');
   const [popup, setPopup] = useState(null);
-  const shown = jobs.filter((job) => (!query || job.title.toLowerCase().includes(query.toLowerCase())) && (!status || job.status === status));
+  const shown = jobs.filter((job) => (!query || job.title.toLowerCase().includes(query.toLowerCase())) && (!status || job.status === status)).slice().sort((a, b) => {
+    const mira = (job) => String(job.id).startsWith('job-mira-') ? 0 : 1;
+    return mira(a) - mira(b);
+  });
   if (!company || company.status !== 'approved') {
     return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-home"><${PageHead} eyebrow="Employer" title=${company ? company.name : 'Company'} lede="Jobs stay closed until an admin approves the company." />
       <p className="banner amber">${company ? `${company.name} is ${STATUS_LABEL[company.status] || company.status}.` : 'No company is linked to this account.'} You can sign in, but publishing waits on that review.</p>
