@@ -1,7 +1,7 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
-const STORE_KEY = 'quorum-marketplace-v5';
-const PREVIOUS_KEYS = ['quorum-marketplace-v1', 'quorum-marketplace-v2', 'quorum-marketplace-v3', 'quorum-marketplace-v4'];
+const STORE_KEY = 'quorum-marketplace-v6';
+const PREVIOUS_KEYS = ['quorum-marketplace-v1', 'quorum-marketplace-v2', 'quorum-marketplace-v3', 'quorum-marketplace-v4', 'quorum-marketplace-v5'];
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {

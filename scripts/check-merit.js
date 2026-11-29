@@ -29,7 +29,7 @@ assert(db.jobs.every((job) => {
   const parts = job.problem && job.problem.parts;
   if (!job.jd || !job.jd.overview || !Array.isArray(parts) || parts.length < 1 || parts.length > 3) return false;
   const words = parts.map((part) => `${part.label} ${part.text}`).join(' ').trim().split(/\s+/).filter(Boolean);
-  return words.length > 20 && words.length <= 160;
+  return words.length > 20 && words.length <= 220;
 }), 'jd and a short problem');
 assert(db.jobs.filter((job) => String(job.id).startsWith('job-mira-')).every((job) => String(job.jd.experience || '').includes(`${job.minExp} - ${job.maxExp} Years`)), 'axis experience band');
 assert(db.users.find((user) => user.username === 'meera.iyer').companyId === 'co-axis', 'meera is axis');

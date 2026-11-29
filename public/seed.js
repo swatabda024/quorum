@@ -141,9 +141,9 @@ function buildSeed() {
       'MBA or a degree in finance, law, or a related field.',
       'Comfort with supervisory reviews and internal audit.',
       [
-        { label: 'What the supervisor will open', text: 'Four digital-lending partners are sanctioning loans where the fee or the consent does not match the Key Fact Statement. Last quarter, 140 complaints named a charge the customer had not seen before sanction.' },
-        { label: 'Where the file slips through', text: 'Cooling-off is a desk diary. The loan origination system does not stop a sanction when the disclosure is incomplete, and partner onboarding is still an email thread with no single owner.' },
-        { label: 'Before the review', text: 'An incomplete disclosure cannot disburse, and each complaint has an owner and closes inside 15 days.' }
+        { label: "The situation", text: "Northwind Credit gives small loans through four partner apps. The customer applies on the app and the loan is approved there. In the last three months, many customers complained that they were charged a fee they never saw before saying yes, about 140 complaints (an example). The RBI (the banking regulator) will review our digital loans in three months." },
+        { label: "Your task", text: "Your task is to make sure no loan is paid out unless the customer has clearly seen every fee and agreed to it, and that every complaint has an owner and is closed within 15 days. How would you set this up across all four partners?" },
+        { label: "What to include in your answer", text: "Overview: What is going wrong, and what you would fix first.\nSystem used: The records and tools you would use, like the loan system (LOS), the Key Fact Statement (the one-page summary of a loan's costs), and a complaint tracker.\nWorkflow: Your steps, from checking a new partner, to showing fees and taking consent, to paying out the loan, to closing a complaint, and who owns each step." }
       ],
       '2026-11-16T05:30:00.000Z'),
     job('job-credit-ops', 'co-northwind', 'u-nalini', 'Credit Operations Lead', 'Financial Services', 'Operations', 7, 12, 'Hyderabad', 'Full-time', 2,
@@ -156,8 +156,9 @@ function buildSeed() {
       'MBA preferred. A degree with operations experience will be considered.',
       'You will manage a team of twelve.',
       [
-        { label: 'Before 6 pm', text: 'Twelve people in Hyderabad clear credit exceptions before the disbursement cut-off. About 18 percent of files are still open after two days.' },
-        { label: 'What the inbox hides', text: 'The queue is email, so the same file is picked up twice and some are missed. After 6 pm there is no owner, and the loan system does not show how old a case is. Within 60 days, files older than two days should be under 5 percent, one owner each.' }
+        { label: "The situation", text: "You lead a team of 12 in Hyderabad. Before a loan is paid out, your team fixes problems in the file, like a missing document or a name that does not match. Work arrives by email, so some files are picked up by two people and some by nobody. No one can see how old a file is. About 1 in 5 files is still open after two days (an example), and customers are waiting for their money." },
+        { label: "Your task", text: "Your task is to set up a daily way of working where every file has one owner and very few stay open more than two days. How would you run the queue and your team?" },
+        { label: "What to include in your answer", text: "Overview: The main reasons files get stuck, and your goal.\nSystem used: The tools you would use, like the loan system (LOS), a shared work queue instead of email, and the CRM (the customer record system).\nWorkflow: Your steps, from a file arriving, to giving it an owner, to fixing and checking it, to sending it for payout, including what happens after 6 pm." }
       ],
       '2026-11-18T05:30:00.000Z'),
     job('job-product', 'co-northwind', 'u-nalini', 'Product Analyst, Retail Lending', 'Financial Services', 'Product', 4, 8, 'Bengaluru', 'Full-time', 1,
@@ -170,8 +171,9 @@ function buildSeed() {
       'B.Tech or MBA.',
       'The first brief is a 30 day drop-off study.',
       [
-        { label: 'Where applicants stop', text: 'In the Bengaluru retail lending journey, 42 percent of applications started last month never reached a decision. They stop after the income step.' },
-        { label: 'The one change to test', text: 'Product cannot tell whether the form, the document ask, or a slow decision caused it. The two event tools use different names for the same step, and nobody owns the weekly read. Name one change, and the measure that shows whether drop-off after income fell within 30 days.' }
+        { label: "The situation", text: "Customers apply for a personal loan online with Northwind Credit. Many start the form but never finish it. Most of them stop right after the step where they enter their income. About 4 in 10 applications started last month never reached a decision (an example). Nobody knows yet if the cause is the form itself, the documents we ask for, or a slow decision." },
+        { label: "Your task", text: "Your task is to find out why people stop at the income step and recommend one change to test in the next 30 days. How would you find the cause and show whether your change worked?" },
+        { label: "What to include in your answer", text: "Overview: The question you will answer, and the one change you would suggest.\nSystem used: The data and tools you would use, like application data pulled with SQL, the CRM (the customer record system), and a funnel chart (how many people pass each step).\nWorkflow: Your steps, from pulling the data, to agreeing the change with the product and operations teams, to measuring the result after 30 days." }
       ],
       '2026-11-19T05:30:00.000Z'),
     job('job-quality', 'co-helios', 'u-kabir', 'Plant Quality Manager', 'Manufacturing', 'Quality', 8, 15, 'Pune', 'Full-time', 1,
@@ -184,9 +186,9 @@ function buildSeed() {
       'B.Tech in mechanical or production engineering.',
       'The plant runs two shifts.',
       [
-        { label: 'What escaped', text: 'The Pune plant runs two shifts. The same defect family leaves final inspection about twice a month.' },
-        { label: 'What the next shift cannot see', text: 'Containment is spoken, so the other shift never hears it. Root cause stops at the operator, and SAP has no defect code the team trusts.' },
-        { label: 'Eight clean weeks', text: 'That family does not escape for 8 weeks. Each case has a code, an owner, and a handover the other shift can read.' }
+        { label: "The situation", text: "Our Pune plant runs two shifts. The same type of defect keeps slipping past final inspection and reaching customers, about twice a month. When one shift finds a problem, it is passed on by word of mouth, so the next shift often does not know. Investigations usually stop at 'operator error', and defects are not coded the same way in SAP (the plant's main software)." },
+        { label: "Your task", text: "Your task is to stop this defect reaching customers for 8 weeks in a row, and make sure both shifts know about every problem. How would you find the real cause and keep it from coming back?" },
+        { label: "What to include in your answer", text: "Overview: What is going wrong, and your plan to fix it.\nSystem used: The tools you would use, like SAP, the quality system (QMS), clear defect codes, and a written shift handover sheet.\nWorkflow: Your steps, from finding a defect, to holding back the bad parts (containment), to finding the root cause, to checking that the fix works." }
       ],
       '2026-11-17T05:30:00.000Z'),
     job('job-supply', 'co-helios', 'u-kabir', 'Supply Planning Lead', 'Manufacturing', 'Supply Chain', 7, 12, 'Chennai', 'Full-time', 1,
@@ -199,8 +201,9 @@ function buildSeed() {
       'A degree plus planning experience. MBA is useful, not required.',
       'You work with one planner and four buyers.',
       [
-        { label: 'The part the plan said was covered', text: 'Chennai plans three component families with one planner and four buyers. Last quarter the line stopped twice for a part the weekly plan marked as covered.' },
-        { label: 'One number at the freeze', text: 'The forecast and the vendor promise are different files, and nobody reconciles them before the freeze. Safety stock is a habit, and email overwrites the SAP date. Next quarter, those three families have no unplanned stop, and the freeze uses one number.' }
+        { label: "The situation", text: "You plan the supply of three families of parts for our Chennai plant, with one planner and four buyers. Last quarter the production line stopped twice because a part ran out, even though the weekly plan said it was covered. The sales forecast and the suppliers' promised dates are in different files, and nobody matches them before the plan is fixed each week. Buyers also change dates by email, so SAP (the plant's main software) shows old dates." },
+        { label: "Your task", text: "Your task is to build a weekly planning routine so the line does not stop for these parts next quarter. How would you make sure everyone plans from one correct number?" },
+        { label: "What to include in your answer", text: "Overview: Why the plan went wrong, and what you would change.\nSystem used: The tools you would use, like SAP, the planning tool (APS), and a supplier promise tracker.\nWorkflow: Your weekly steps, from the forecast, to checking supplier dates, to safety stock (extra stock kept for emergencies), to the final plan, and who does each step." }
       ],
       '2026-11-20T05:30:00.000Z'),
     job('job-clinical', 'co-lumen', 'u-anika', 'Clinical Operations Manager', 'Healthcare', 'Clinical Operations', 8, 14, 'Delhi', 'Full-time', 1,
@@ -213,9 +216,9 @@ function buildSeed() {
       'MBA or a clinical degree with operations experience.',
       'Sites are in Delhi and one partner hospital.',
       [
-        { label: 'Windows missed', text: 'Two outpatient programmes, Delhi and one partner hospital, are missing visit windows. The miss shows up only when the month is already closed.' },
-        { label: 'Why month-end is too late', text: 'The site tracker and the clinical system disagree, and the vendor report arrives after the window can no longer be recovered. No one owns an overdue visit that day.' },
-        { label: 'A reason the same week', text: 'Cut missed windows by half in one quarter, and record a reason code in the week the window was missed.' }
+        { label: "The situation", text: "You run two outpatient programmes, one in Delhi and one at a partner hospital. Each patient must be seen within a set range of dates (a visit window). Many visits are missed, and we only find out at month end, when it is too late to fix. The site tracker and the clinical system do not match, and the vendor's report arrives late." },
+        { label: "Your task", text: "Your task is to cut missed visits by half within three months, and make sure every missed visit is caught and explained in the same week. How would you organise this?" },
+        { label: "What to include in your answer", text: "Overview: Why visits are missed, and your goal.\nSystem used: The tools you would use, like the trial management system (CTMS), patient records (EMR), the site tracker and the vendor report.\nWorkflow: Your weekly steps, from booking a visit, to reminders, to chasing a missed visit, to the weekly review, and who owns each step." }
       ],
       '2026-11-21T05:30:00.000Z'),
     job('job-data', 'co-lumen', 'u-anika', 'Healthcare Data Analyst', 'Healthcare', 'Analytics', 3, 7, 'Remote', 'Contract', 2,
@@ -228,8 +231,9 @@ function buildSeed() {
       'A degree in statistics, engineering, or a related field.',
       'Contract for 12 months, remote within India.',
       [
-        { label: 'Two packs, three exports', text: 'Site leaders decide from a weekly pack nobody can rebuild. It is copied by hand from three exports, and two versions are in circulation.' },
-        { label: 'One definition operations can refresh', text: 'A missed visit means one thing on the slide and another in the clinical system, depending on who built the page. One definition, one query, and a pack the operations lead can refresh without asking for a new slide.' }
+        { label: "The situation", text: "Every week, clinic site leaders get a report on how their sites are doing. Someone builds it by copying numbers by hand from three different data downloads. Two different versions are going around, and nobody can rebuild either one. Even 'missed visit' is counted one way on one page and another way on the next." },
+        { label: "Your task", text: "Your task is to build one weekly report with one clear definition for each measure, which the operations lead can refresh without asking you. How would you build it?" },
+        { label: "What to include in your answer", text: "Overview: What is wrong with the current report, and what the new one will give site leaders.\nSystem used: The tools you would use, like SQL, the data warehouse (the central database), Python, and a dashboard tool.\nWorkflow: Your steps, from agreeing definitions with operations, to writing the queries, to checking the numbers, to handing the report over." }
       ],
       '2026-11-22T05:30:00.000Z'),
     job('job-experience', 'co-lumen', 'u-anika', 'Patient Experience Lead', 'Healthcare', 'Customer Experience', 6, 11, 'Mumbai', 'Full-time', 1,
@@ -242,8 +246,9 @@ function buildSeed() {
       'MBA or a degree in a related field.',
       'You partner with clinical operations, not a call centre alone.',
       [
-        { label: 'The complaint that comes back', text: 'Patients at the Mumbai clinics raise the same complaint again because the first one was closed in the inbox. After the acknowledgement there is no owner, and clinical operations never sees the theme.' },
-        { label: 'A list that can hold a trend', text: 'Categories change every month, so a trend is not real. Hold one category list, and close the median complaint inside 15 days, with the theme visible to the clinical team.' }
+        { label: "The situation", text: "Patients at our Mumbai clinics raise complaints by phone, email and in person. Many complaints are marked closed after the first reply, but the real problem is not fixed, so the same patients complain again. After that first reply, nobody owns the complaint. The complaint categories change every month, so we cannot see trends, and the clinical team never hears about the common issues." },
+        { label: "Your task", text: "Your task is to make sure every complaint has an owner and is truly fixed within 15 days, and that the clinical team sees the top issues every month. How would you set this up?" },
+        { label: "What to include in your answer", text: "Overview: Why complaints come back, and your plan.\nSystem used: The tools you would use, like the CRM (where complaints are logged), patient records (EMR), one fixed list of complaint categories, and a monthly report.\nWorkflow: Your steps, from a complaint coming in, to giving it an owner, to fixing it and checking with the patient, to the monthly review with the clinical team." }
       ],
       '2026-11-23T05:30:00.000Z'),
     job('job-mira-bda', 'co-axis', 'u-meera', 'Business Development Associate', 'Financial Services', 'Retail Liabilities', 1, 3, 'Mira Bhayandar', 'Full-time', 12,
@@ -256,9 +261,9 @@ function buildSeed() {
       "",
       "",
       [
-        { label: 'Ninety visits, eleven accounts', text: 'Twelve officer seats at Mira Bhayandar carry a monthly grade target for new customers and a deeper book on people who already bank here. Investment conversations sit under KYC and SEBI rules. Figures here are illustrative. Last month the team logged about 90 visits and opened 11 relationships.' },
-        { label: 'The relationship the CRM never saw', text: 'About 30 of those visits were the same household called twice. The lead lived in a personal note and reached the CRM the next day, if at all. Two investment conversations went ahead before KYC was complete.' },
-        { label: 'Same-day log', text: 'Every visit is in the CRM the same day, with one owner, a KYC status, and a weekly conversion count the cluster head can open.' }
+        { label: "The situation", text: "You are a Business Development Associate at the Axis Bank branch in Mira Bhayandar. You bring in new customers, mainly savings accounts, and sell one more product (like a fixed deposit or insurance) to people who already bank with us. Your target this month is 25 new accounts (an example number). It is the 15th and you have opened only 8. You met many people but did not follow up with most, and their details are only in your phone." },
+        { label: "Your task", text: "Your task is to plan the next 15 days to reach 25 accounts. How would you find new customers, follow up with people you already met, and sell one more product to existing customers?" },
+        { label: "What to include in your answer", text: "Overview: Why you are behind, and your plan to catch up.\nSystem used: The tools you would use, like the bank's CRM (the system where every customer meeting is recorded), a daily call list, and a simple lead tracker.\nWorkflow: Your daily steps, from finding a lead, to the visit, to KYC (the customer's identity check), to opening the account and following up." }
       ],
       '2026-11-20T05:30:00.000Z'),
     job('job-mira-bda-new', 'co-axis', 'u-meera', 'Business Development Associate, first year', 'Financial Services', 'Retail Liabilities', 0, 1, 'Mira Bhayandar', 'Full-time', 1,
@@ -271,8 +276,9 @@ function buildSeed() {
       "Officer Sales-1 : Graduate with less than 1 year of experience",
       "",
       [
-        { label: 'Forty doors, six names', text: 'This officer has under a year in the job and no existing customers to lean on. The month is new relationships only, in Mira Bhayandar. In a sample week they knocked about 40 doors and could name 6 the next morning. None were in the CRM before the second visit, so two officers covered the same lane.' },
-        { label: 'What a manager can coach on Friday', text: 'KYC was checked only after a product had already been promised. By Friday the CRM should show who was met, what was offered, and whether KYC is still open.' }
+        { label: "The situation", text: "You have just joined Axis Bank in Mira Bhayandar as a Business Development Associate. You have no customers yet. Your manager gives you one area near the branch: a market street with about 50 shops and two housing societies. You are asked to open your first 10 savings accounts this month (an example number). You do not know anyone in this area." },
+        { label: "Your task", text: "Your task is to plan your first month. How would you find people who need a bank account, explain the account to them simply, and open 10 accounts with all papers complete?" },
+        { label: "What to include in your answer", text: "Overview: Who you will approach first (shop owners, staff, families) and why.\nSystem used: What you would use, like the bank's CRM (where you record every person you meet), a daily visit list, and the account-opening app on your phone.\nWorkflow: Your steps, from the first visit, to explaining the account, to collecting KYC documents (the customer's ID and address proof), to opening the account and following up." }
       ],
       '2026-11-20T06:30:00.000Z'),
     job('job-mira-asha-58', 'co-axis', 'u-meera', 'ASHA Home Loan Sales Manager', 'Financial Services', 'Retail Lending', 5, 8, 'Mira Bhayandar', 'Full-time', 1,
@@ -285,9 +291,9 @@ function buildSeed() {
       "Graduation/post-graduation from a recognized institute\n2+ sales experience (secured products preferred) with at least 0-2 years in Home Loan and LAP (preferably affordable housing loans).",
       "",
       [
-        { label: 'Four crore through the branch', text: 'This 5–8 year seat takes ASHA home-loan leads from Mira Bhayandar branch staff, not from a personal book. The illustrative disbursement target is ₹4 crore this month. Eligibility and documents are this manager’s job, inside the process.' },
-        { label: 'Six leads with no owner', text: 'Fourteen leads left Monday’s huddle. Six have no owner. Three files wait on a document that is not visible in Siddhi, MLP, Omega, or SFDC, and eligibility was checked after the application had already started.' },
-        { label: 'Eligibility before the application', text: 'Each lead has an owner, an eligibility result before the application moves, and a next step the branch and this manager both see.' }
+        { label: "The situation", text: "You manage ASHA home loans (Axis Bank's home loans for lower-income families) through 5 branches around Mira Bhayandar. Your leads come from the staff in these branches. Your target this month is Rs 4 crore of loans paid out (an example). With 10 days left, you are at Rs 1.5 crore. Two branches send almost no leads, and many files are stuck because documents are missing or the customer was found not eligible too late." },
+        { label: "Your task", text: "Your task is to get all 5 branches sending good leads and to move more files to disbursal (loan paid to the customer) this month. How would you work with the branch staff and clear the stuck files?" },
+        { label: "What to include in your answer", text: "Overview: Why business is low, and your plan for the month.\nSystem used: The tools you would use, like SFDC (the system where leads are tracked), the loan system, and one lead list shared with the branches.\nWorkflow: Your steps, from the branch meeting, to the lead, to the eligibility check, to documents, to approval and disbursal, and who does each step." }
       ],
       '2026-11-20T07:30:00.000Z'),
     job('job-mira-asha-24', 'co-axis', 'u-meera', 'ASHA Home Loan Sales Manager', 'Financial Services', 'Retail Lending', 2, 4, 'Mira Bhayandar', 'Full-time', 1,
@@ -300,8 +306,9 @@ function buildSeed() {
       "Graduation/post-graduation from a recognized institute\n2+ sales experience (secured products preferred) with at least 0-2 years in Home Loan and LAP (preferably affordable housing loans).",
       "",
       [
-        { label: 'Nine referrals on chat', text: 'The 2–4 year ASHA seat at Mira Bhayandar is still the person who turns a branch referral into a complete affordable-housing file. There is no second manager on the next shift. Last week 9 referrals arrived on chat. Four were already in process. Two applications started before anyone checked eligibility.' },
-        { label: 'The next shift’s list', text: 'The next shift could not see which doors had been visited. One shared lead list for this branch, with eligibility marked before the application moves.' }
+        { label: "The situation", text: "You handle ASHA home loans (Axis Bank's home loans for lower-income families) for the Mira Bhayandar branch. Branch staff send you customers who want to buy a home. Many are self-employed, like shopkeepers or drivers, and have no salary slip. Last week 9 customers were referred (an example). Two applications were started before anyone checked if the customer could get the loan, and both were later rejected. The customers and the branch were upset." },
+        { label: "Your task", text: "Your task is to handle a new referral the right way: a self-employed shopkeeper who wants a Rs 15 lakh loan (an example). How would you check early if he can get the loan, collect the right papers, and keep him updated until the loan is approved?" },
+        { label: "What to include in your answer", text: "Overview: What goes wrong today, and how your way avoids it.\nSystem used: The tools you would use, like SFDC (where leads are tracked), the loan system, and a document checklist.\nWorkflow: Your steps, from the first call, to the meeting, to the eligibility check (income, property, credit score), to documents, to submitting the file and following up." }
       ],
       '2026-11-20T08:30:00.000Z'),
     job('job-mira-cbrm-24', 'co-axis', 'u-meera', 'Corporate Banking Relationship Manager', 'Financial Services', 'Commercial Banking', 2, 4, 'Mira Bhayandar', 'Full-time', 1,
@@ -314,9 +321,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduate/ Post-Graduate from a recognized institute\nExperience in Business Banking, Treasury and Foreign exchange field is preferred",
       "For successful execution of the job, the candidate should possess the following:\nKnowledge of banking products and services\nAbility to manage complex client situations\nGood communication (both verbal and written) skill in both English and the local language\nAbility to handle pressure and meet deadlines\nGood networking and relationship building skills.",
       [
-        { label: 'Eight new SMEs', text: 'This 2–4 year relationship manager at Mira Bhayandar is asked for 8 new-to-bank SMEs this quarter, illustrative, in the ₹10–250 crore turnover band the commercial brief describes. Every product conversation is supposed to sit next to a risk profile.' },
-        { label: 'The meeting with no profile', text: 'Risk, assets, and the next product live in three notes. Last month a trade pitch went out before entity KYC was complete. Acquisition, wallet share, and referrals are three targets, and none shows whether the profile is finished.' },
-        { label: 'One record before the next call', text: 'One profile per relationship, with the risk view and the open product on it, read every week.' }
+        { label: "The situation", text: "You are a Relationship Manager for small and medium businesses at Axis Bank, Mira Bhayandar. This quarter you must bring in 6 businesses that do not bank with Axis yet (an example number). You have 15 referral leads from existing clients, like a textile trader and a machine-parts maker. Most of them already use another bank and are fairly happy there." },
+        { label: "Your task", text: "Your task is to win at least 6 of them this quarter. How would you choose which leads to go after, convince them to move to Axis Bank, and set them up correctly?" },
+        { label: "What to include in your answer", text: "Overview: How you would pick leads and what you would offer.\nSystem used: The tools you would use, like the bank's CRM (where client meetings are recorded), the client's financial statements, and a client profile (business details and how risky the client is).\nWorkflow: Your steps, from the first call, to understanding the business, to offering products like a current account, CMS (a service to collect and make payments) or a business loan, to KYC (the identity check of the business and its owners) and account opening." }
       ],
       '2026-11-21T04:30:00.000Z'),
     job('job-mira-cbrm-79', 'co-axis', 'u-meera', 'Corporate Banking Relationship Manager', 'Financial Services', 'Commercial Banking', 7, 9, 'Mira Bhayandar', 'Full-time', 1,
@@ -329,8 +336,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduate/ Post-Graduate from a recognized institute\nExperience in Business Banking, Treasury and Foreign exchange field is preferred",
       "For successful execution of the job, the candidate should possess the following:\nKnowledge of banking products and services\nAbility to manage complex client situations\nGood communication (both verbal and written) skill in both English and the local language\nAbility to handle pressure and meet deadlines\nGood networking and relationship building skills.",
       [
-        { label: 'Twenty-five groups, one memory', text: 'This 7–9 year relationship manager already holds about 25 SME groups around Mira Bhayandar, illustrative, across trade, CMS, and loans. Wallet-share conversations happen from memory, and the risk note is written after the product is sold.' },
-        { label: 'A book a colleague can open', text: 'A colleague covering leave cannot see which client is waiting on a forex limit. Each week, every client has a risk note, an open product, and a dated next step.' }
+        { label: "The situation", text: "You are a senior Relationship Manager at Axis Bank, Mira Bhayandar, looking after about 25 business clients (an example). Most use only a current account with us, and take loans, trade finance (loans for buying and selling goods) and forex (foreign exchange) from other banks. Last month one of your biggest clients, a chemicals exporter, moved part of its money to another bank because a forex request took too long with us." },
+        { label: "Your task", text: "Your task is to keep this exporter and grow the business you get from all 25 clients over the next six months. How would you win back the exporter's trust and sell more to the rest?" },
+        { label: "What to include in your answer", text: "Overview: What is going wrong, and your plan for the exporter and the rest.\nSystem used: The tools you would use, like the CRM (the bank's client record system), client financial statements, and a plan per client (what they use with us, what they use elsewhere, how risky they are).\nWorkflow: Your steps, from reviewing all clients, to meeting the exporter, to working with the service and forex teams, to a monthly client review." }
       ],
       '2026-11-21T05:30:00.000Z'),
     job('job-mira-bro-79', 'co-axis', 'u-meera', 'Branch Relationship Officer', 'Financial Services', 'Branch Banking', 7, 9, 'Mira Bhayandar', 'Full-time', 1,
@@ -343,9 +351,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduation/ Post-Graduation from a recognized institute",
       "For successful execution of the job, the candidate should possess the following:\nKnowledge of banking regulations and norms\nMaintain a high level of knowledge of banking products and services\nGood communication (both verbal and written) skill in both English and the local language\nAbility to handle pressure and meet deadlines\nGood networking and relationship building skills.",
       [
-        { label: 'Counter, teller, and the audit file', text: 'The 7–9 year relationship officer at Mira Bhayandar serves the counter, carries a monthly product budget, and can be posted as teller. About 400 households are mapped to the seat, illustrative.' },
-        { label: 'Twenty-two requests that vanished', text: 'Last week 22 counter requests were closed out loud and 6 customers were called twice, once from the counter and once from a visit. Two cash differences sat outside that day’s audit trail because the CRM entry was never made.' },
-        { label: 'Marked before the sample', text: 'Each request ends with a next step, marked counter or visit, before the audit sample is drawn.' }
+        { label: "The situation", text: "You are a Branch Relationship Officer at the Axis Bank branch in Mira Bhayandar. About 300 existing customers are assigned to you (an example number). In the last two months, several of them moved large amounts out of their accounts, mostly into fixed deposits at other banks or mutual funds bought elsewhere. Your deposit target for this month is now at risk." },
+        { label: "Your task", text: "Your task is to stop money leaving and bring deposits back from your assigned customers this month. How would you decide whom to contact first, and what would you offer each of them?" },
+        { label: "What to include in your answer", text: "Overview: Why money is leaving, and your plan to stop it.\nSystem used: The tools you would use, like the CRM (the bank's customer record system), account statements, a list of large withdrawals, and the bank's products (fixed deposit, mutual funds, insurance).\nWorkflow: Your steps, from making the priority list, to calling or meeting each customer, to offering the right product and explaining it honestly, to recording it in the CRM and following up." }
       ],
       '2026-11-21T06:30:00.000Z'),
     job('job-mira-bro-58', 'co-axis', 'u-meera', 'Branch Relationship Officer', 'Financial Services', 'Branch Banking', 5, 8, 'Mira Bhayandar', 'Full-time', 1,
@@ -358,8 +366,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduation/ Post-Graduation from a recognized institute",
       "For successful execution of the job, the candidate should possess the following:\nKnowledge of banking regulations and norms\nMaintain a high level of knowledge of banking products and services\nGood communication (both verbal and written) skill in both English and the local language\nAbility to handle pressure and meet deadlines\nGood networking and relationship building skills.",
       [
-        { label: 'The budget with no names', text: 'This 5–8 year officer keeps counter service and the product budget in the same day. The illustrative month is ₹40 lakh of deposits and cross-sell. Requests taken at the counter are answered and never written down, so the budget has no customer to return to.' },
-        { label: 'Twice a week, one list', text: 'One list of open requests, each marked counter or visit, reviewed twice a week.' }
+        { label: "The situation", text: "Every day about 80 customers walk into the Axis Bank branch in Mira Bhayandar (an example number) to deposit cash, update a passbook or fix a small issue. Most of them leave as soon as their work is done. Very few are offered anything else, and almost none are asked for referrals (names of friends or family who may need a bank product). Your monthly target for insurance and mutual funds is behind." },
+        { label: "Your task", text: "Your task is to turn these daily branch visits into sales and referrals this month, while selling each customer only what suits them. How would you do it?" },
+        { label: "What to include in your answer", text: "Overview: Your plan to use walk-in visits better.\nSystem used: The tools you would use, like the CRM (the bank's customer record system), the customer's account history, and a referral register (a list of the names customers give you).\nWorkflow: Your steps, from greeting a walk-in customer, to a short chat about their needs, to offering a product, to completing the forms, to recording it in the CRM and following up." }
       ],
       '2026-11-21T07:30:00.000Z'),
     job('job-mira-bro-24', 'co-axis', 'u-meera', 'Branch Relationship Officer', 'Financial Services', 'Branch Banking', 2, 4, 'Mira Bhayandar', 'Full-time', 1,
@@ -372,8 +381,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduation/ Post-Graduation from a recognized institute",
       "For successful execution of the job, the candidate should possess the following:\nKnowledge of banking regulations and norms\nMaintain a high level of knowledge of banking products and services\nGood communication (both verbal and written) skill in both English and the local language\nAbility to handle pressure and meet deadlines\nGood networking and relationship building skills.",
       [
-        { label: 'Said at the counter, gone by morning', text: 'The 2–4 year officer is the person the Mira Bhayandar customer meets. There is no queue owner behind them. Queries are answered out loud, and the next morning nobody knows which product was offered. Visits and counter work are remembered differently, so the same lead is logged twice across the branch.' },
-        { label: 'No personal spreadsheet', text: 'Every conversation this officer owns is visible the next morning, with the product and the open question, without a personal spreadsheet.' }
+        { label: "The situation", text: "You are a Branch Relationship Officer at Axis Bank, Mira Bhayandar. You handle customer requests at the branch, like address changes, cheque books and new debit cards, and you also have a monthly sales target. Last month some requests were delayed by more than a week, and 4 customers complained (an example number). Because you spent so much time fixing these, your sales were low." },
+        { label: "Your task", text: "Your task is to organise your work so every request is done on time with no complaints, and you still meet your sales target. How would you plan your day and week?" },
+        { label: "What to include in your answer", text: "Overview: Why requests get delayed, and your plan to fix it.\nSystem used: The tools you would use, like the CRM (the bank's customer record system), the branch request register (the list of open customer requests), and a daily to-do list.\nWorkflow: Your steps, from taking a request, to checking the documents, to getting it done, to updating the customer, plus the fixed time each day you keep for sales calls." }
       ],
       '2026-11-21T08:30:00.000Z'),
     job('job-mira-casa', 'co-axis', 'u-meera', 'CASA Sales Manager', 'Financial Services', 'Retail Liabilities', 7, 9, 'Mira Bhayandar', 'Full-time', 1,
@@ -386,9 +396,9 @@ function buildSeed() {
       "Optimal qualification for success on the job is:\nGraduation/ Post Graduation from a recognized university",
       "For successful execution of the job, the candidate should possess the following:\nGood communication (both verbal and written) skill in both English and the local language\nExcellent lead generation and conversion skill\nAbility to handle pressure and meet deadlines\nHigh sales orientation to meet the sales targets consistently\nAbility to manage complex client situations\nAbility to coach and mentor others\nAbility to manage risk and uncertainty for self and team within a dynamic priority-setting environment.",
       [
-        { label: 'One hundred and twenty sourced, seventy live', text: 'The CASA manager at Mira Bhayandar sells current and savings accounts personally and through business development executives. An illustrative month is 120 accounts sourced and 70 activated.' },
-        { label: 'Fifteen files past the promise', text: 'Leads and application discrepancies wait on the manager. Fifteen files are still open on a KYC discrepancy past the service time the customer was promised. The weekly coaching note is a slide, not the leads that actually opened.' },
-        { label: 'The note names the lead', text: 'Every lead has a same-day service status in the CRM, and the coaching note names the executive and the leads behind the number.' }
+        { label: "The situation", text: "You lead a team of 6 sales executives at Axis Bank, Mira Bhayandar, who open savings and current accounts. Last month the team opened 120 accounts, but only 70 of them received any money (an example). 15 applications are stuck because of KYC errors (mistakes in the customer's ID or address papers). Two executives bring most of the business, and the other four are far behind." },
+        { label: "Your task", text: "Your task is to coach your team so that more accounts are opened, more of them get money in, and fewer get stuck. How would you run your team next month?" },
+        { label: "What to include in your answer", text: "Overview: What is going wrong, and your plan for the team.\nSystem used: The tools you would use, like the CRM (where every lead and account is recorded), a daily team scorecard, and a list of stuck applications.\nWorkflow: Your steps, from the morning team meeting, to sharing out leads, to checking forms before they are sent, to following up for the first deposit, to weekly one-to-one coaching." }
       ],
       '2026-11-22T04:30:00.000Z')
   ];
