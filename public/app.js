@@ -1,7 +1,7 @@
 const html = htm.bind(React.createElement);
 const { useState, useEffect, useRef } = React;
-const STORE_KEY = 'quorum-marketplace-v4';
-const PREVIOUS_KEYS = ['quorum-marketplace-v1', 'quorum-marketplace-v2', 'quorum-marketplace-v3'];
+const STORE_KEY = 'quorum-marketplace-v5';
+const PREVIOUS_KEYS = ['quorum-marketplace-v1', 'quorum-marketplace-v2', 'quorum-marketplace-v3', 'quorum-marketplace-v4'];
 const SESSION_KEY = 'quorum-user';
 
 const STATUS_LABEL = {
@@ -10,10 +10,9 @@ const STATUS_LABEL = {
   in_review: 'Awaiting approval', suspended: 'Suspended', pending: 'Pending approval', approved: 'Approved', active: 'Active'
 };
 const SOLUTION_FIELDS = [
-  ['scope', 'Scope of the Problem', 'Explain your understanding of the business problem, its scope, key challenges and underlying causes.'],
-  ['systems', 'Systems Used in Solving the Problem', 'Identify the systems, tools, technologies, processes or data sources you would use to analyse and solve the problem.'],
-  ['recommended', 'Recommended Solution', 'Explain your recommended solution, the rationale behind it, expected benefits and how it addresses the identified problem.'],
-  ['workflow', 'Basic Workflow', 'Describe the step-by-step workflow for implementing your recommended solution.']
+  ['overview', 'Overview', 'State the situation, what is at stake, and what you are being asked to change.'],
+  ['systems', 'System used', 'Name the system or record you would trust, and what you would read from it.'],
+  ['workflow', 'Workflow', 'Give the steps in order, with an owner and a check.']
 ];
 const NEEDS = {};
 ['candidate-home', 'candidate-jobs', 'candidate-job', 'candidate-apply', 'candidate-application', 'candidate-profile', 'candidate-onboard'].forEach((name) => { NEEDS[name] = 'candidate'; });
@@ -60,6 +59,47 @@ function clip(text, n = 92) {
   if (value.length <= n) return value;
   return `${value.slice(0, n).replace(/\s+\S*$/, '')}…`;
 }
+function problemParts(problem) {
+  if (!problem) return [];
+  if (Array.isArray(problem.parts)) {
+    return problem.parts
+      .filter((part) => part && String(part.text || '').trim())
+      .slice(0, 3)
+      .map((part) => ({ label: String(part.label || 'Problem').trim(), text: String(part.text).trim() }));
+  }
+  return [
+    ['Business background', problem.background],
+    ['Problem to be solved', problem.description],
+    ['Current challenges', problem.challenges]
+  ].filter(([, text]) => String(text || '').trim()).slice(0, 3).map(([label, text]) => ({ label, text: String(text).trim() }));
+}
+function problemLead(problem) {
+  const parts = problemParts(problem);
+  return parts.length ? parts[0].text : '';
+}
+function BriefDialog({ title, subtitle, onClose, children }) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    function onKey(event) { if (event.key === 'Escape') closeRef.current(); }
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  return html`<div className="modal-back" role="dialog" aria-modal="true" aria-label=${title} onClick=${(event) => { if (event.target === event.currentTarget) closeRef.current(); }}>
+    <div className="modal wide brief">
+      <header className="modal-head">
+        <div><h2>${title}</h2>${subtitle ? html`<p className="fine">${subtitle}</p>` : null}</div>
+        <button className="btn modal-close" type="button" onClick=${() => closeRef.current()}>Close</button>
+      </header>
+      <div className="modal-scroll">${children}</div>
+    </div>
+  </div>`;
+}
 function hrefFor(name, extra = {}) {
   if (name === 'logout') return '#/landing';
   if (name === 'login') return `#/login/${extra.role || 'candidate'}`;
@@ -94,29 +134,16 @@ function DocIcons({ onJd, onProblem }) {
   </div>`;
 }
 function JdBrief({ job, onClose }) {
-  return html`<div className="modal-back" role="dialog" aria-modal="true" onClick=${(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="modal wide">
-      <h2>Job description</h2>
-      <p className="fine">${job ? job.title : ''}</p>
-      <${JdView} job=${job} />
-      <button className="btn" type="button" onClick=${onClose}>Close</button>
-    </div>
-  </div>`;
+  const band = job ? experienceLabel(job) : '';
+  return html`<${BriefDialog} title="Job description" subtitle=${job ? `${job.title}${band ? ` · ${band}` : ''}` : ''} onClose=${onClose}>
+    <${JdView} job=${job} />
+  <//>`;
 }
 function ProblemBrief({ job, onClose }) {
-  const problem = (job && job.problem) || {};
-  return html`<div className="modal-back" role="dialog" aria-modal="true" onClick=${(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="modal wide">
-      <h2>Problem statement</h2>
-      <p className="fine">${job ? job.title : ''}</p>
-      <div className="block"><h3>Business background</h3><p className="prose">${problem.background || '—'}</p></div>
-      <div className="block"><h3>Problem to be solved</h3><p className="prose">${problem.description || '—'}</p></div>
-      <div className="block"><h3>Current challenges</h3><p className="prose">${problem.challenges || '—'}</p></div>
-      <div className="block"><h3>Expected outcome</h3><p className="prose">${problem.outcome || '—'}</p></div>
-      <div className="block"><h3>Submission instructions</h3><p className="prose">${problem.instructions || '—'}</p></div>
-      <button className="btn" type="button" onClick=${onClose}>Close</button>
-    </div>
-  </div>`;
+  const parts = problemParts(job && job.problem);
+  return html`<${BriefDialog} title="Problem statement" subtitle=${job ? job.title : ''} onClose=${onClose}>
+    ${parts.length ? parts.map((part, index) => html`<div className="block" key=${`${part.label}-${index}`}><h3>${part.label}</h3><p className="prose">${part.text}</p></div>`) : html`<p className="prose">No problem statement yet.</p>`}
+  <//>`;
 }
 function formatWhen(iso) {
   const date = new Date(iso);
@@ -191,13 +218,9 @@ function Logo({ href }) {
   return html`<a className="brand" href=${href || '#/landing'}><span className="mark">q</span>Quorum</a>`;
 }
 function ProblemDetail({ job }) {
-  const problem = (job && job.problem) || {};
+  const parts = problemParts(job && job.problem);
   return html`<div className="problem-detail">
-    <div><h3>Business background</h3><p className="prose">${problem.background || '—'}</p></div>
-    <div><h3>Problem to be solved</h3><p className="prose">${problem.description || '—'}</p></div>
-    <div><h3>Current challenges</h3><p className="prose">${problem.challenges || '—'}</p></div>
-    <div><h3>Expected outcome</h3><p className="prose">${problem.outcome || '—'}</p></div>
-    <div><h3>Submission instructions</h3><p className="prose">${problem.instructions || '—'}</p></div>
+    ${parts.map((part, index) => html`<div key=${`${part.label}-${index}`}><h3>${part.label}</h3><p className="prose">${part.text}</p></div>`)}
   </div>`;
 }
 function RailWidgets({ api }) {
@@ -234,16 +257,13 @@ function JobFacts({ job, company }) {
   return html`<div className="chips"><span className="chip">${company}</span><span className="chip">${job.industry}</span><span className="chip">${job.department}</span><span className="chip">${experienceLabel(job)}</span><span className="chip">${job.location}</span><span className="chip">${job.employmentType}</span><span className="chip">${job.vacancies} ${Number(job.vacancies) === 1 ? 'vacancy' : 'vacancies'}</span></div>`;
 }
 function Challenge({ job }) {
-  const problem = job.problem || {};
+  const parts = problemParts(job && job.problem);
+  const lead = parts.length ? parts[0].text : '';
   return html`<section className="challenge post">
-    <div className=${`problem${(problem.description || '').length > 140 ? ' long' : ''}`}><small>Your business challenge</small><p>${problem.description || ''}</p></div>
+    <div className=${`problem${lead.length > 140 ? ' long' : ''}`}><small>Your business challenge</small><p>${lead}</p></div>
     <p className="eyebrow">Separate from the job description</p>
     <h2>Your Business Challenge</h2>
-    <div className="block"><h3>Business background</h3><p className="prose">${problem.background}</p></div>
-    <div className="block"><h3>Problem to be solved</h3><p className="prose">${problem.description}</p></div>
-    <div className="block"><h3>Current challenges</h3><p className="prose">${problem.challenges}</p></div>
-    <div className="block"><h3>Expected outcome</h3><p className="prose">${problem.outcome}</p></div>
-    <div className="block"><h3>Submission instructions</h3><p className="prose">${problem.instructions}</p></div>
+    ${parts.map((part, index) => html`<div className="block" key=${`${part.label}-${index}`}><h3>${part.label}</h3><p className="prose">${part.text}</p></div>`)}
     ${job.document ? html`<div className="block"><h3>Supporting document</h3><p>${job.document.name}</p><pre className="preview">${job.document.text}</pre><button className="btn secondary" type="button" onClick=${() => downloadText(job.document.name, job.document.text)}>Download</button></div>` : null}
   </section>`;
 }
@@ -383,7 +403,7 @@ function Showcase({ api }) {
             <button type="button" className=${pane === 'jd' ? 'active' : ''} onClick=${() => setPane('jd')}>Job description</button>
             <button type="button" className=${pane === 'problem' ? 'active' : ''} onClick=${() => setPane('problem')}>Problem statement</button>
           </div>
-          ${pane === 'jd' ? html`<div><h3>Job description</h3><ul>${shortLines(job && job.jd.responsibilities).map((line) => html`<li key=${line}>${line}</li>`)}</ul></div>` : html`<div className="challenge-mini"><h3>Your Business Challenge</h3><p>${job ? job.problem.description : ''}</p></div>`}
+          ${pane === 'jd' ? html`<div><h3>Job description</h3><ul>${shortLines(job && job.jd.responsibilities).map((line) => html`<li key=${line}>${line}</li>`)}</ul></div>` : html`<div className="challenge-mini"><h3>Your Business Challenge</h3><p>${job ? problemLead(job.problem) : ''}</p></div>`}
         </article>
         <article className=${slide === 1 ? 'on' : ''} aria-hidden=${slide === 1 ? 'false' : 'true'}>
           <h2>Top 3 candidates</h2>
@@ -579,7 +599,8 @@ const DEMO_ACCOUNTS = {
     { name: 'Fatima Qureshi', username: 'fatima.qureshi', password: 'candidate123' }
   ],
   manager: [
-    { name: 'Meera Iyer', username: 'meera.iyer', password: 'manager123' },
+    { name: 'Meera Iyer', username: 'meera.iyer', password: 'manager123', note: 'Axis Bank' },
+    { name: 'Nalini Deshpande', username: 'nalini.deshpande', password: 'manager123', note: 'Northwind Credit' },
     { name: 'Kabir Shah', username: 'kabir.shah', password: 'manager123' },
     { name: 'Anika Rao', username: 'anika.rao', password: 'manager123' },
     { name: 'Dev Patel', username: 'dev.patel', password: 'manager123', note: 'Company pending' }
@@ -743,7 +764,7 @@ function CandidateHome({ api }) {
             <div className="desk-job-main">
               <p className="desk-title">${job ? job.title : 'Role'}</p>
               <p className="desk-meta">${[application.publicId, company ? company.name : '—', formatWhen(application.submittedAt), `${applicants} applicants`].join(' · ')}</p>
-              <button type="button" className="linkish problem-clip" data-problem=${application.id} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpenId(open ? '' : application.id)}>${clip(job && job.problem && job.problem.description)}</button>
+              <button type="button" className="linkish problem-clip" data-problem=${application.id} aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpenId(open ? '' : application.id)}>${clip(job ? problemLead(job.problem) : '')}</button>
               ${open ? html`<${ProblemDetail} job=${job} />` : null}
             </div>
             <div className="desk-job-side">
@@ -754,7 +775,7 @@ function CandidateHome({ api }) {
           </li>`;
         })}
       </ol>
-    </section>` : html`<${Empty} title="No applications yet" body="Find a role, read the business challenge, and submit a CV with a four-part solution."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>`}
+    </section>` : html`<${Empty} title="No applications yet" body="Find a role, read the business challenge, and submit a CV with Overview, System used, and Workflow."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//>`}
   </div><//>`;
 }
 function CandidateJobs({ api }) {
@@ -842,7 +863,7 @@ function CandidateJob({ api }) {
       <aside className="panel sticky">
         <p className="eyebrow">Apply with a solution</p>
         <h2>The challenge is required</h2>
-        <p>A CV alone does not complete the application. You will write four short sections against the business problem.</p>
+        <p>A CV alone does not complete the application. You will answer in three parts: Overview, System used, and Workflow.</p>
         <${Button} onClick=${goApply}>${label}<//>
       </aside>
     </div>
@@ -859,14 +880,16 @@ function CandidateApply({ api }) {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [done, setDone] = useState(existing && existing.status !== 'draft' ? existing : null);
-  const [form, setForm] = useState(() => ({
-    cvText: (existing && existing.cvText) || api.user.cvText || '',
-    cvFileName: (existing && existing.cvFileName) || api.user.cvFileName || '',
-    scope: existing && existing.solution ? existing.solution.scope || '' : '',
-    systems: existing && existing.solution ? existing.solution.systems || '' : '',
-    recommended: existing && existing.solution ? existing.solution.recommended || '' : '',
-    workflow: existing && existing.solution ? existing.solution.workflow || '' : ''
-  }));
+  const [form, setForm] = useState(() => {
+    const solution = (existing && existing.solution) || {};
+    return {
+      cvText: (existing && existing.cvText) || api.user.cvText || '',
+      cvFileName: (existing && existing.cvFileName) || api.user.cvFileName || '',
+      overview: solution.overview || [solution.scope, solution.recommended].filter(Boolean).join('\n\n'),
+      systems: solution.systems || '',
+      workflow: solution.workflow || ''
+    };
+  });
   if (!job || !company) return html`<${Shell} api=${api} active="candidate-jobs"><${Empty} title="Role not found" body="Go back to open roles."><${Button} onClick=${() => api.go('candidate-jobs')}>Find jobs<//><//><//>`;
   function patch(key, value) { setForm((current) => ({ ...current, [key]: value })); }
   async function onFile(event) {
@@ -884,7 +907,7 @@ function CandidateApply({ api }) {
   function saveDraft() {
     const db = clone(api.db);
     let application = db.applications.find((item) => item.jobId === job.id && item.candidateId === api.user.id);
-    const payload = { cvText: form.cvText, cvFileName: form.cvFileName, solution: { scope: form.scope, systems: form.systems, recommended: form.recommended, workflow: form.workflow }, files: {} };
+    const payload = { cvText: form.cvText, cvFileName: form.cvFileName, solution: { overview: form.overview, systems: form.systems, workflow: form.workflow }, files: {} };
     if (application && application.status !== 'draft') { api.notify('This application is already submitted.', 'bad'); return; }
     if (!application) {
       application = { id: uid('app'), publicId: `QR-${db.nextNumber}`, jobId: job.id, candidateId: api.user.id, status: 'draft', holdEvaluation: true, notes: [], history: [], createdAt: new Date().toISOString(), submittedAt: '', evaluation: null, ...payload };
@@ -914,7 +937,7 @@ function CandidateApply({ api }) {
         }
         Object.assign(application, {
           cvText: form.cvText, cvFileName: form.cvFileName,
-          solution: { scope: form.scope, systems: form.systems, recommended: form.recommended, workflow: form.workflow },
+          solution: { overview: form.overview, systems: form.systems, workflow: form.workflow },
           files: {}, status: 'submitted', holdEvaluation: false, submittedAt: now
         });
         application.history = application.history || [];
@@ -944,7 +967,7 @@ function CandidateApply({ api }) {
     </section>` : null}
     ${step === 2 ? html`<section className="panel">
       <h2>Problem solution</h2>
-      <p className="fine">Four sections are required. This is your answer to the business challenge, not a second copy of your CV.</p>
+      <p className="fine">Three parts are required: Overview, System used, and Workflow. This is your answer to the business challenge, not a second copy of your CV.</p>
       ${SOLUTION_FIELDS.map(([key, label, hint]) => html`<label className="field" key=${key}><span>${label}</span><span className="hint">${hint}</span><textarea value=${form[key]} onInput=${(event) => patch(key, event.target.value)}></textarea><span className=${`count ${form[key].trim().length < 40 ? 'low' : ''}`}>${form[key].length} characters · at least 40 to submit</span></label>`)}
       <div className="row"><${Button} kind="secondary" onClick=${() => setStep(1)}>Back<//><${Button} onClick=${() => setStep(3)}>Review<//><${Button} kind="secondary" onClick=${saveDraft}>Save draft<//></div>
     </section>` : null}
@@ -1053,10 +1076,22 @@ function CandidateOnboard({ api }) {
 }
 
 function blankJob() {
-  return { title: '', industry: CATALOG.industries[0], department: CATALOG.departments[0], minExp: 3, maxExp: 8, location: 'Mumbai', employmentType: 'Full-time', vacancies: 1, overview: '', responsibilities: '', experience: '', skills: '', qualifications: '', additional: '', skillList: '', systems: '', background: '', description: '', challenges: '', outcome: '', instructions: '', jdFile: '', problemFile: '' };
+  return { title: '', industry: CATALOG.industries[0], department: CATALOG.departments[0], minExp: 3, maxExp: 8, location: 'Mumbai', employmentType: 'Full-time', vacancies: 1, overview: '', responsibilities: '', experience: '', skills: '', qualifications: '', additional: '', skillList: '', systems: '', part1Label: '', part1Text: '', part2Label: '', part2Text: '', part3Label: '', part3Text: '', jdFile: '', problemFile: '' };
 }
 function fromJob(job) {
-  return { ...blankJob(), ...job, ...job.jd, ...job.problem, skillList: (job.skillList || []).join(', '), systems: (job.systems || []).join(', ') };
+  const parts = problemParts(job.problem);
+  const form = { ...blankJob(), ...job, ...job.jd, skillList: (job.skillList || []).join(', '), systems: (job.systems || []).join(', ') };
+  [0, 1, 2].forEach((index) => {
+    form[`part${index + 1}Label`] = parts[index] ? parts[index].label : '';
+    form[`part${index + 1}Text`] = parts[index] ? parts[index].text : '';
+  });
+  return form;
+}
+function partsFromForm(form) {
+  return [1, 2, 3].map((index) => ({
+    label: clean(form[`part${index}Label`]),
+    text: clean(form[`part${index}Text`])
+  })).filter((part) => part.text).slice(0, 3);
 }
 function ManagerHome({ api }) {
   const company = companyById(api.db, api.user.companyId);
@@ -1124,7 +1159,7 @@ function JobEditor({ api }) {
     setBusy(true); setError('');
     try {
       const text = await readDocument(file);
-      setForm((current) => target === 'jd' ? { ...current, overview: current.overview || text.slice(0, 5000), jdFile: file.name } : { ...current, description: current.description || text.slice(0, 5000), problemFile: file.name });
+      setForm((current) => target === 'jd' ? { ...current, overview: current.overview || text.slice(0, 5000), jdFile: file.name } : { ...current, part1Text: current.part1Text || text.slice(0, 5000), problemFile: file.name });
     } catch (readError) { setError(readError.message); }
     finally { setBusy(false); }
   }
@@ -1135,8 +1170,8 @@ function JobEditor({ api }) {
       title: clean(form.title), industry: form.industry, department: form.department, minExp: Number(form.minExp) || 0, maxExp: Number(form.maxExp) || 0,
       location: form.location, employmentType: form.employmentType, vacancies: Number(form.vacancies) || 1, skillList: skills, systems, status,
       jd: { overview: clean(form.overview), responsibilities: clean(form.responsibilities), experience: clean(form.experience), skills: clean(form.skills), qualifications: clean(form.qualifications), additional: clean(form.additional) },
-      problem: { background: clean(form.background), description: clean(form.description), challenges: clean(form.challenges), outcome: clean(form.outcome), instructions: clean(form.instructions) },
-      document: form.problemFile ? { name: form.problemFile, text: clean(form.description) } : (existing && existing.document) || null
+      problem: { parts: partsFromForm(form) },
+      document: form.problemFile ? { name: form.problemFile, text: partsFromForm(form).map((part) => part.text).join('\n\n') } : (existing && existing.document) || null
     };
     let job = existing && db.jobs.find((item) => item.id === existing.id);
     if (!job) {
@@ -1150,9 +1185,10 @@ function JobEditor({ api }) {
   function save(status) {
     if (clean(form.title).length < 3) { setError('Add a job title.'); setStep(1); return; }
     const jdOk = clean(form.overview).length >= 40 && clean(form.responsibilities).length >= 40;
-    const problemOk = clean(form.background).length >= 40 && clean(form.description).length >= 40;
+    const parts = partsFromForm(form);
+    const problemOk = parts.length > 0 && parts.length <= 3 && parts.every((part) => part.label.length >= 2) && parts[0].text.length >= 40;
     if (status === 'in_review' && (!jdOk || !problemOk)) {
-      setError('Publish needs a job description and a problem statement. Overview, responsibilities, background, and the problem each need a short paragraph.');
+      setError('Publish needs a job description and a problem statement. Overview and responsibilities need a short paragraph. The problem needs one to three parts, each with a heading, and the first part needs a short paragraph.');
       setStep(jdOk ? 3 : 2);
       return;
     }
@@ -1170,7 +1206,8 @@ function JobEditor({ api }) {
     });
   }
   if (!company || company.status !== 'approved') return html`<${ManagerHome} api=${api} />`;
-  const preview = { ...form, jd: form, problem: form, minExp: form.minExp, maxExp: form.maxExp, vacancies: form.vacancies, document: form.description ? { name: form.problemFile || 'problem.txt', text: form.description } : null };
+  const previewParts = partsFromForm(form);
+  const preview = { ...form, jd: form, problem: { parts: previewParts }, minExp: form.minExp, maxExp: form.maxExp, vacancies: form.vacancies, document: previewParts.length ? { name: form.problemFile || 'problem.txt', text: previewParts.map((part) => part.text).join('\n\n') } : null };
   return html`<${Shell} api=${api} active="manager-new"><div data-screen="job-editor">
     <${PageHead} eyebrow="Create job" title=${form.title || 'New role'} lede="A job is not publishable without both a description and a business problem." />
     <${Stepper} steps=${['Role', 'Job description', 'Problem', 'Preview']} current=${step} />
@@ -1198,9 +1235,12 @@ function JobEditor({ api }) {
     </section>` : null}
     ${step === 3 ? html`<section className="panel">
       <h2>Business problem statement</h2>
-      <p className="fine">This is what candidates must answer. It is stored apart from the job description.</p>
-      <label className="field drop"><span>Or upload the problem as PDF, DOCX, or TXT</span><span className="hint">${form.problemFile || 'Extracted text fills an empty problem description.'}</span><input type="file" accept=".pdf,.docx,.txt,.md,application/pdf" onChange=${(event) => take(event, 'problem')} /></label>
-      ${[['background', 'Business background'], ['description', 'Problem description'], ['challenges', 'Current challenges'], ['outcome', 'Expected outcome'], ['instructions', 'Candidate instructions']].map(([key, label]) => html`<label className="field" key=${key}><span>${label}</span><textarea value=${form[key]} onInput=${(event) => patch(key, event.target.value)}></textarea></label>`)}
+      <p className="fine">Up to three parts, in the shape this role needs. Candidates answer separately: Overview, System used, Workflow.</p>
+      <label className="field drop"><span>Or upload the problem as PDF, DOCX, or TXT</span><span className="hint">${form.problemFile || 'Extracted text fills an empty first part.'}</span><input type="file" accept=".pdf,.docx,.txt,.md,application/pdf" onChange=${(event) => take(event, 'problem')} /></label>
+      ${[1, 2, 3].map((index) => html`<div key=${index}>
+        <label className="field"><span>Part ${index} heading</span><input value=${form[`part${index}Label`]} onInput=${(event) => patch(`part${index}Label`, event.target.value)} /></label>
+        <label className="field"><span>Part ${index}</span><textarea value=${form[`part${index}Text`]} onInput=${(event) => patch(`part${index}Text`, event.target.value)}></textarea></label>
+      </div>`)}
       <div className="row"><${Button} kind="secondary" onClick=${() => setStep(2)}>Back<//><${Button} onClick=${() => setStep(4)}>Preview job<//><${Button} kind="secondary" onClick=${() => save('draft')}>Save draft<//></div>
     </section>` : null}
     ${step === 4 ? html`<section className="stack">
@@ -1250,13 +1290,13 @@ function ManagerJob({ api }) {
         <div className="row"><${RankMark} rank=${row.rank} total=${row.totalEvaluated} /><${StatusBadge} status=${row.status} /></div>
         <h3>${row.candidate.name}</h3>
         <p className="scoreline num">${row.evaluation.finalScore}<small>/100</small></p>
-        <button className="btn" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'overview' })}>Open</button>
+        <button className="btn" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'summary' })}>Open</button>
         <${Drawer} title="More">
           <p className="fine">${row.candidate.designation} · ${row.candidate.experienceYears} years · ${row.candidate.industry}</p>
           <p className="fine">${(row.candidate.skills || []).slice(0, 4).join(', ')}</p>
           <p className="num">Solution ${row.evaluation.solutionScore} · CV ${row.evaluation.cvScore}</p>
           <p className="fine">${formatWhen(row.submittedAt)}</p>
-          <div className="row"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'cv' })}>View CV</button><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'recommended' })}>View solution</button></div>
+          <div className="row"><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'cv' })}>View CV</button><button className="btn secondary" type="button" onClick=${() => api.go('manager-application', { id: row.id, tab: 'overview' })}>View solution</button></div>
         <//>
       </article>`;
     })}</div>` : html`<p className="banner amber">No evaluated applications yet.</p>`}
@@ -1301,13 +1341,13 @@ function Review({ api, mode }) {
   const application = api.db.applications.find((item) => item.id === api.route.id);
   const job = application && api.db.jobs.find((item) => item.id === application.jobId);
   const allowed = application && job && (mode === 'admin' || job.managerId === api.user.id);
-  const [tab, setTab] = useState(api.route.tab || 'overview');
+  const [tab, setTab] = useState(api.route.tab || 'summary');
   const [note, setNote] = useState('');
   useEffect(() => { if (api.route.tab) setTab(api.route.tab); }, [api.route.tab]);
   if (!allowed) return html`<${Shell} api=${api} active=${mode === 'admin' ? 'admin-applications' : 'manager-home'}><${Empty} title="Application not available" body="It is not on an account you can review."><${Button} onClick=${() => api.go(mode === 'admin' ? 'admin-applications' : 'manager-home')}>Back<//><//><//>`;
   const row = decorate(api.db, application);
   const rank = application.evaluation ? jobApplications(api.db, job.id).evaluated.find((item) => item.id === application.id) : null;
-  const tabs = [['overview', 'Overview'], ['cv', 'CV'], ['scope', 'Scope of problem'], ['systems', 'Systems used'], ['recommended', 'Recommended solution'], ['workflow', 'Basic workflow'], ['evaluation', 'Evaluation']];
+  const tabs = [['summary', 'Candidate'], ['cv', 'CV'], ['overview', 'Overview'], ['systems', 'System used'], ['workflow', 'Workflow'], ['evaluation', 'Evaluation']];
   function act(status, danger) {
     const run = () => setHiringStatus(api, application.id, status);
     if (!danger) { run(); return; }
@@ -1334,9 +1374,9 @@ function Review({ api, mode }) {
     <div className="tabs">${tabs.map(([id, label]) => html`<${PathLink} key=${id} api=${api} name=${mode === 'admin' ? 'admin-application' : 'manager-application'} extra=${{ id: application.id, tab: id }} className=${tab === id ? 'active' : ''}>${label}<//>`)}</div>
     <div className="two">
       <article className="panel">
-        ${tab === 'overview' ? html`<div><p>${row.candidate.email} · ${row.candidate.phone}</p><p className="fine">${row.candidate.experienceYears || '—'} years · ${row.candidate.industry || '—'} · ${row.candidate.department || '—'}</p><p className="fine">${(row.candidate.skills || []).join(', ')}</p><p className="fine">${row.candidate.education || ''}</p><p className="fine">Applied ${formatWhen(application.submittedAt)}</p></div>` : null}
+        ${tab === 'summary' ? html`<div><p>${row.candidate.email} · ${row.candidate.phone}</p><p className="fine">${row.candidate.experienceYears || '—'} years · ${row.candidate.industry || '—'} · ${row.candidate.department || '—'}</p><p className="fine">${(row.candidate.skills || []).join(', ')}</p><p className="fine">${row.candidate.education || ''}</p><p className="fine">Applied ${formatWhen(application.submittedAt)}</p></div>` : null}
         ${tab === 'cv' ? html`<div><div className="row"><h2>CV</h2><button className="btn secondary" type="button" onClick=${() => downloadText(application.cvFileName || 'cv.txt', application.cvText)}>Download text</button></div><pre className="cv">${application.cvText}</pre></div>` : null}
-        ${['scope', 'systems', 'recommended', 'workflow'].includes(tab) ? html`<div><h2>${SOLUTION_FIELDS.find((item) => item[0] === tab)[1]}</h2><p className="prose">${application.solution[tab] || '—'}</p></div>` : null}
+        ${['overview', 'systems', 'workflow'].includes(tab) ? html`<div><h2>${(SOLUTION_FIELDS.find((item) => item[0] === tab) || [, tab])[1]}</h2><p className="prose">${(application.solution && application.solution[tab]) || '—'}</p></div>` : null}
         ${tab === 'evaluation' ? html`<div><h2>Preliminary evaluation</h2><${MeritBars} evaluation=${application.evaluation} /><h3 style=${{ marginTop: '1rem' }}>Internal notes</h3>${(application.notes || []).map((item, index) => html`<p key=${index} className="fine">${formatWhen(item.at)} · ${item.text}</p>`)}
           ${mode === 'manager' ? html`<label className="field"><span>Add a note</span><textarea value=${note} onInput=${(event) => setNote(event.target.value)}></textarea></label><${Button} onClick=${addNote}>Save note<//>` : null}
         </div>` : null}

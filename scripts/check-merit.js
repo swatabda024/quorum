@@ -24,8 +24,18 @@ assert(db.users.filter((user) => user.role === 'candidate').length >= 20, 'candi
 assert(db.users.filter((user) => user.role === 'manager').length >= 3, 'managers');
 assert(db.jobs.length >= 8, 'jobs');
 assert(db.applications.length >= 40, 'applications');
-assert(db.jobs.every((job) => db.applications.filter((item) => item.jobId === job.id).length >= 99), 'about 100 applications per job');
-assert(db.jobs.every((job) => job.jd && job.jd.overview && job.problem && job.problem.description), 'jd and problem');
+assert(db.jobs.filter((job) => !String(job.id).startsWith('job-mira-')).every((job) => db.applications.filter((item) => item.jobId === job.id).length >= 99), 'about 100 applications per pooled job');
+assert(db.jobs.every((job) => {
+  const parts = job.problem && job.problem.parts;
+  if (!job.jd || !job.jd.overview || !Array.isArray(parts) || parts.length < 1 || parts.length > 3) return false;
+  const words = parts.map((part) => `${part.label} ${part.text}`).join(' ').trim().split(/\s+/).filter(Boolean);
+  return words.length > 20 && words.length <= 160;
+}), 'jd and a short problem');
+assert(db.jobs.filter((job) => String(job.id).startsWith('job-mira-')).every((job) => String(job.jd.experience || '').includes(`${job.minExp} - ${job.maxExp} Years`)), 'axis experience band');
+assert(db.users.find((user) => user.username === 'meera.iyer').companyId === 'co-axis', 'meera is axis');
+assert(db.jobs.filter((job) => job.managerId === 'u-meera').every((job) => job.companyId === 'co-axis'), 'meera jobs are axis');
+assert(db.jobs.filter((job) => job.companyId === 'co-northwind').every((job) => job.managerId === 'u-nalini'), 'northwind jobs sit with nalini');
+assert(db.applications.every((item) => item.solution && item.solution.overview !== undefined && item.solution.systems !== undefined && item.solution.workflow !== undefined && item.solution.recommended === undefined && item.solution.scope === undefined), 'three-part solutions');
 assert(new Set(db.applications.map((item) => item.publicId)).size === db.applications.length, 'unique application ids');
 db.applications.forEach((item) => {
   assert(db.jobs.some((job) => job.id === item.jobId), `job ${item.jobId}`);

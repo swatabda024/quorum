@@ -1,6 +1,6 @@
 # Quorum
 
-Quorum is a merit-based hiring marketplace. Employers post a job description and a real business problem. Candidates answer with a CV and a four-part solution. Each job is ranked on its own: 70% solution, 30% CV match. The rank is not a hiring decision.
+Quorum is a merit-based hiring marketplace. Employers post a job description and a real business problem. Candidates answer with a CV and three parts: Overview, System used, and Workflow. Each job is ranked on its own: 70% solution, 30% CV match. The rank is not a hiring decision.
 
 Tagline: Where Talent Meets Merit.
 
@@ -29,7 +29,8 @@ Sign in with an email or a username. Passwords are on the sign-in screen as well
 | Role | Username | Password |
 | --- | --- | --- |
 | Admin | admin | admin123 |
-| Employer | meera.iyer | manager123 |
+| Employer, Axis Bank | meera.iyer | manager123 |
+| Employer, Northwind Credit | nalini.deshpande | manager123 |
 | Employer | kabir.shah | manager123 |
 | Employer | anika.rao | manager123 |
 | Employer, waiting for approval | dev.patel | manager123 |
@@ -37,7 +38,7 @@ Sign in with an email or a username. Passwords are on the sign-in screen as well
 
 Every seeded candidate uses `candidate123`. Others include neha.kulkarni, rohan.desai, and fatima.qureshi. There are 20 candidates, 8 published jobs, and more than 40 applications.
 
-Meera Iyer's phone and email stay off the job a candidate sees. The company name, Northwind Credit, is public.
+Meera Iyer's phone and email stay off the job a candidate sees. She is the Axis Bank employer for the Mira Bhayandar desk. Nalini Deshpande holds the three Northwind Credit roles. The company name on a job is public.
 
 ## How a score is produced
 
@@ -45,7 +46,7 @@ The score is preliminary and runs on this computer. It is not a live AI service.
 
 Final score = solution (0–100) × 70% + CV match (0–100) × 30%.
 
-Solution quality looks at scope, systems, the recommended solution, and the workflow. CV match looks at experience, skills, industry or department, and education. Weights live in `public/score.js`. Ties keep the stronger solution, then the earlier submission.
+Solution quality looks at Overview, System used, and Workflow. CV match looks at experience, skills, industry or department, and education. Weights live in `public/score.js`. Ties keep the stronger solution, then the earlier submission.
 
 Only evaluated applications receive a rank. Others stay on Evaluation Pending. Shortlist, reject, and select are stored separately from the score.
 
