@@ -254,7 +254,7 @@ function Shell({ api, active, children, wide }) {
         <form className="fb-search" onSubmit=${submitSearch}><input name="q" placeholder="Search Quorum" aria-label="Search Quorum" defaultValue=${sessionStorage.getItem('quorum-q') || ''} /></form>
       </div>
       <nav className="navtabs" aria-label="Primary">
-        ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${icon}<//>`)}
+        ${items.map(([name, label, icon]) => html`<${PathLink} key=${name} api=${api} name=${name} className=${`navtab ${active === name ? 'on' : ''}`} title=${label}>${api.user.role === 'manager' ? label : icon}<//>`)}
       </nav>
       <div className="tb-right">
         <button className="menu" type="button" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>Menu</button>
@@ -1030,23 +1030,37 @@ function ManagerHome({ api }) {
     </div><//>`;
   }
   const cards = [['Jobs posted', jobs.length], ['Active jobs', jobs.filter((job) => job.status === 'published').length], ['Applications', applications.length], ['Shortlisted', applications.filter((item) => item.status === 'shortlisted').length]];
-  return html`<${Shell} api=${api} active="manager-home"><div data-screen="manager-home">
-    <${PageHead} eyebrow=${company.name} title="Jobs" lede="Ranks are preliminary. Hiring status is yours."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>
-    <section className="stats">${cards.map(([label, value]) => html`<article className="panel stat" key=${label}><strong className="num">${value}</strong><span>${label}</span></article>`)}</section>
-    <div className="filters"><input placeholder="Search jobs" value=${query} onInput=${(event) => setQuery(event.target.value)} /><select value=${status} onChange=${(event) => setStatus(event.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">Awaiting approval</option><option value="published">Published</option><option value="suspended">Suspended</option></select></div>
-    ${shown.length ? html`<div className="table-wrap"><table className="grid-table"><thead><tr><th>Job title</th><th>Problem statement</th><th>Applications</th><th>Status</th><th></th></tr></thead><tbody>
-      ${shown.map((job) => {
-        const count = applications.filter((item) => item.jobId === job.id).length;
-        const dest = job.status === 'draft' ? 'manager-edit' : 'manager-job';
-        return html`<tr key=${job.id}>
-          <td data-label="Job title"><${PathLink} api=${api} name=${dest} extra=${{ id: job.id }}>${job.title}<//></td>
-          <td data-label="Problem statement"><button type="button" className="linkish problem-clip" onClick=${() => setBrief(job)}>${clip(job.problem && job.problem.description)}</button></td>
-          <td data-label="Applications" className="num"><${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }}>${count}<//></td>
-          <td data-label="Status"><${StatusBadge} status=${job.status} /></td>
-          <td data-label="Action">${job.status === 'draft' ? html`<${PathLink} api=${api} name="manager-edit" extra=${{ id: job.id }} className="btn secondary">Continue draft<//>` : html`<${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }} className="btn secondary" >View applications<//>`}</td>
-        </tr>`;
-      })}
-    </tbody></table></div>` : html`<${Empty} title="No jobs yet" body="Create a job with both a description and a business problem."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>`}
+  return html`<${Shell} api=${api} active="manager-home"><div className="desk" data-screen="manager-home">
+    <header className="desk-mast">
+      <div>
+        <p className="desk-kicker">${company.name}</p>
+        <h1>Jobs</h1>
+        <p className="desk-lede">Ranks are preliminary. Hiring status is yours.</p>
+      </div>
+      <${PathLink} api=${api} name="manager-new" className="btn">Create new job<//>
+    </header>
+    <section className="desk-ledger" aria-label="Hiring figures">${cards.map(([label, value]) => html`<article className="desk-figure" key=${label}><strong className="num">${value}</strong><span>${label}</span></article>`)}</section>
+    <section className="desk-sheet">
+      <div className="filters desk-tools"><input placeholder="Search jobs" aria-label="Search jobs" value=${query} onInput=${(event) => setQuery(event.target.value)} /><select aria-label="Job status" value=${status} onChange=${(event) => setStatus(event.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">Awaiting approval</option><option value="published">Published</option><option value="suspended">Suspended</option></select></div>
+      ${shown.length ? html`<ol className="desk-jobs">
+        ${shown.map((job) => {
+          const count = applications.filter((item) => item.jobId === job.id).length;
+          const dest = job.status === 'draft' ? 'manager-edit' : 'manager-job';
+          return html`<li className="desk-job" key=${job.id}>
+            <div className="desk-job-main">
+              <${PathLink} api=${api} name=${dest} extra=${{ id: job.id }} className="desk-title">${job.title}<//>
+              <p className="desk-meta">${[job.department, job.location, experienceLabel(job)].filter(Boolean).join(' · ')}</p>
+              <button type="button" className="linkish problem-clip" onClick=${() => setBrief(job)}>${clip(job.problem && job.problem.description)}</button>
+            </div>
+            <div className="desk-job-side">
+              <${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }} className="desk-count"><strong className="num">${count}</strong><span>Applications</span><//>
+              <${StatusBadge} status=${job.status} />
+              ${job.status === 'draft' ? html`<${PathLink} api=${api} name="manager-edit" extra=${{ id: job.id }} className="btn secondary">Continue draft<//>` : html`<${PathLink} api=${api} name="manager-job" extra=${{ id: job.id }} className="btn secondary">View applications<//>`}
+            </div>
+          </li>`;
+        })}
+      </ol>` : html`<${Empty} title="No jobs yet" body="Create a job with both a description and a business problem."><${PathLink} api=${api} name="manager-new" className="btn">Create new job<//><//>`}
+    </section>
     ${brief ? html`<${ProblemBrief} job=${brief} onClose=${() => setBrief(null)} />` : null}
   </div><//>`;
 }
